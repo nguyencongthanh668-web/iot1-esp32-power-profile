@@ -19,33 +19,41 @@ Sơ đồ nguyên lý và BOM: thư mục `hardware/`.
 ## Cấu trúc thư mục
 
 ```
-firmware/dut        firmware node đo, sdkconfig.defaults.c0/.c1/.c2
-firmware/logger     firmware logger INA226
-firmware/gateway    firmware Gateway SoftAP
-pc_tools            thu log, phân tích năng lượng, đồng bộ, tests
-hardware            file Proteus, hình xuất, BOM
-docs                nhật ký, protocol_v1, quy trình lượt đo (SOP)
-data                dữ liệu thô theo run_id (kèm meta.json)
-evidence            ảnh, log minh chứng
+firmware/components/iot1_protocol   protocol_v1 dùng chung (gói DATA 64 byte, ACK, LOG)
+firmware/logger/v0.1 … v1.0         firmware logger U1 (INA226, marker)
+firmware/dut/v0.1 … v1.0            firmware node đo U3 (C0/C1/C2)
+firmware/gateway/v0.1, v1.0         firmware Gateway U4 (SoftAP, ACK, GW_RX)
+pc_tools/v0.1, v0.2, v1.0           script PC: thu log, hiệu chuẩn, phân tích, kiểm thử
+hardware                            file Proteus, hình xuất, BOM
+docs                                nhật ký, hướng dẫn code (docs/HUONG_DAN_CODE.md)
+data                                dữ liệu thô theo run_id (kèm meta.json)
+evidence                            ảnh, log minh chứng
 ```
 
-## Build và nạp (ESP-IDF)
+Mỗi chương trình có nhiều phiên bản, phiên bản sau thêm đúng phần phiên bản trước còn thiếu.
+Bảng "code nào nạp cho board nào, dùng tuần nào, vận hành ra sao" ở **docs/HUONG_DAN_CODE.md**.
+
+## Build và nạp (ESP-IDF v5.3)
 
 ```
-cd firmware/dut
+cd firmware/logger/v1.0
 idf.py set-target esp32
-idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.c2" build
-idf.py -p COMx flash
+idf.py build
+idf.py -p COMx flash monitor
 ```
 
+DUT v1.0 chọn cấu hình C0/C1/C2 bằng `sdkconfig.defaults.cX` (xem hướng dẫn, mục 5).
 Với DUT: tắt nguồn đo → cắm USB → nạp → rút USB → bật nguồn đo.
 
 ## Phân tích
 
 ```
-cd pc_tools
-python -m unittest discover -v
-python phan_tich_nang_luong.py --run data/<run_id>
+cd pc_tools/v1.0
+pip install -r ../requirements.txt
+python -m unittest discover -s tests -v
+python thu_log.py --logger COM5 --gateway COM6 --cau-hinh C2 --calib calib.json --v0 3.30
+python phan_tich_nang_luong.py data/<run_id>
+python tong_hop.py data/*/summary.json
 ```
 
 ## Quy ước làm việc
@@ -69,6 +77,7 @@ python phan_tich_nang_luong.py --run data/<run_id>
 ## Trạng thái
 
 - [x] Thiết kế phần cứng phương án kit (30/11, cập nhật 03/12)
-- [ ] Firmware DUT, logger, Gateway
+- [x] Firmware DUT, logger, Gateway v0.1–v1.0 (viết 03/12, chưa build trên máy nhóm)
+- [x] Script PC v0.1–v1.0, 6 kiểm thử tự động đạt trên dữ liệu giả lập
 - [ ] Lắp mạch, hiệu chuẩn, tải xung (G1, G2)
 - [ ] Đo 3 cấu hình × 3 lượt (G5)

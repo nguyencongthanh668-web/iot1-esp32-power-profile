@@ -1,0 +1,207 @@
+"""
+iot1lib.py - thu vien phan tich dung chung cho pc_tools v1.0 (IoT-1, Nhom 5)
+
+Doc log cua logger (S/E), Gateway (G/L) va meta.json; doi raw INA226 ra dong dien;
+dong bo dong ho DUT -> logger; tich phan nang luong theo pha; tinh cac chi so cua de bai.
+Chi dung thu vien chuan + numpy.
+"""
+import json
+import numpy as np
+
+LSB_V = 2.5e-6          # buoc dien ap shunt cua INA226 (V/bit)
+PIN_S0, PIN_S1, PIN_GWRX = 32, 33, 19   # chan logger
+EV = {0: "BOOT", 1: "RUN_START", 2: "CONNECT_START", 3: "GOT_IP", 4: "DISCONNECT",
+      5: "TX_START", 6: "ACK_RX", 7: "TIMEOUT", 8: "SEND_ERR", 9: "TX_END", 10: "RUN_END"}
+PHASES = {0: "cho", 1: "giao_tiep", 2: "ket_noi", 3: "du_phong"}
+
+
+# ---------------------------------------------------------------- doc file
+def read_logger(path):
+    """Tra ve dict: idx, t_us, raw (numpy), edges {pin: [(t_us, level)]}, hdr, end."""
+    idx, t, raw, edges, hdr, end, stats = [], [], [], {}, {}, {}, []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            p = line.strip().split(",")
+            if not p or not p[0]:
+                continue
+            try:
+                if p[0] == "S" and len(p) == 4:
+                    idx.append(int(p[1])); t.append(int(p[2])); raw.append(int(p[3]))
+                elif p[0] == "E" and len(p) == 4:
+                    edges.setdefault(int(p[1]), []).append((int(p[3]), int(p[2])))
+                elif p[0] in ("#HDR", "#END"):
+                    d = hdr if p[0] == "#HDR" else end
+                    d.update(kv.split("=", 1) for kv in p[1:] if "=" in kv)
+                elif p[0] == "#STAT":
+                    stats.append([int(x) for x in p[1:4]])
+            except ValueError:
+                continue    # dong hong (vd. mat byte tren UART) -> bo qua, da dem qua sample_index
+    return {"idx": np.array(idx, dtype=np.int64), "t_us": np.array(t, dtype=np.int64),
+            "raw": np.array(raw, dtype=np.int64), "edges": edges, "hdr": hdr, "end": end, "stats": stats}
+
+
+def read_gateway(path, run_id=None):
+    """G: goi DATA Gateway nhan; L: log RAM cua DUT. Tra ve dict."""
+    rx, log, hdr = [], [], {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            p = line.strip().split(",")
+            try:
+                if p[0] == "G" and len(p) == 6:
+                    rx.append({"t_us": int(p[1]), "run_id": int(p[2]), "seq": int(p[3]), "rssi": int(p[4]), "dup": int(p[5])})
+                elif p[0] == "L" and len(p) == 5:
+                    log.append({"run_id": int(p[1]), "t_us": int(p[2]), "seq": int(p[3]), "event": int(p[4])})
+                elif p[0] == "#GW_HDR":
+                    hdr.update(kv.split("=", 1) for kv in p[2:] if "=" in kv)
+            except ValueError:
+                continue
+    if run_id is None and log:
+        run_id = log[-1]["run_id"]
+    if run_id is not None:
+        rx = [r for r in rx if r["run_id"] == run_id]
+        log = [e for e in log if e["run_id"] == run_id]
+    # log co the bi lap (DUT gui LOG_END 3 lan, goi LOG co the lap) -> loai trung
+    seen, ulog = set(), []
+    for e in log:
+        k = (e["t_us"], e["seq"], e["event"])
+        if k not in seen:
+            seen.add(k); ulog.append(e)
+    ulog.sort(key=lambda e: e["t_us"])
+    return {"rx": rx, "log": ulog, "hdr": hdr, "run_id": run_id}
+
+
+def read_meta(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------- dong dien, cong suat
+def current_a(raw, meta):
+    """Dong qua shunt (A) sau hieu chuan: I_that = (I_do - I0) / k."""
+    r = meta.get("r_shunt_ohm", 0.1)
+    i_meas = raw * LSB_V / r
+    k = meta.get("cal_k", 1.0)
+    i0 = meta.get("cal_i0_a", 0.0)
+    return (i_meas - i0) / k
+
+
+def baseline_a(meta):
+    """Dong nen cua kit: I_nen = I_do(EN=GND) - I_EN (dong qua day EN-GND)."""
+    return meta.get("i_nen_en_gnd_a", 0.0) - meta.get("i_en_a", 0.0)
+
+
+def power_w(i_total, i_esp, meta):
+    """Cong suat cua ESP32: V_DUT * I_esp, voi V_DUT = V0 - I_total * (R_shunt + R_day)."""
+    v0 = meta.get("v0_v", 3.3)
+    r = meta.get("r_shunt_ohm", 0.1) + meta.get("r_day_ohm", 0.0)
+    return (v0 - i_total * r) * i_esp
+
+
+# ---------------------------------------------------------------- chat luong du lieu
+def quality(log, max_gap_us=10_000):
+    idx, t = log["idx"], log["t_us"]
+    if len(t) < 2:
+        return {"n": int(len(t)), "ok": False, "ly_do": "khong du mau"}
+    d_idx = np.diff(idx)
+    d_t = np.diff(t)
+    missing = int(np.sum(d_idx[d_idx > 1] - 1))
+    q = {"n": int(len(t)), "thieu_mau": missing, "khoang_mau_tb_us": float(np.mean(d_t)),
+         "khoang_mau_max_us": int(np.max(d_t)), "drop_logger": int(log["end"].get("drop", 0) or 0)}
+    q["ok"] = bool(missing == 0 and q["khoang_mau_max_us"] <= max_gap_us and q["drop_logger"] == 0
+                   and np.all(d_t > 0))
+    return q
+
+
+# ---------------------------------------------------------------- dong bo
+def edge_times(log, pin, level=None):
+    e = log["edges"].get(pin, [])
+    return np.array([t for t, lv in e if level is None or lv == level], dtype=np.int64)
+
+
+def fit_sync(t_dut, t_log):
+    """Hoi quy t_log = a * t_dut + b. Khop tren cap chan, kiem tra phan du tren cap le."""
+    n = min(len(t_dut), len(t_log))
+    if n < 4:
+        raise ValueError("can it nhat 4 cap canh de dong bo")
+    x = np.asarray(t_dut[:n], dtype=float); y = np.asarray(t_log[:n], dtype=float)
+    fit, chk = slice(0, n, 2), slice(1, n, 2)
+    a, b = np.polyfit(x[fit], y[fit], 1)
+    res = y[chk] - (a * x[chk] + b)
+    return {"a": float(a), "b": float(b), "n_cap": int(n),
+            "phan_du_max_us": float(np.max(np.abs(res))), "phan_du_rms_us": float(np.sqrt(np.mean(res ** 2)))}
+
+
+# ---------------------------------------------------------------- pha va tich phan
+def phase_signal(log, t0, t1):
+    """Danh sach (t, ma_pha) tu t0 va tai moi canh S0/S1 trong [t0, t1]; ma = S1*2 + S0."""
+    ev = [(t, PIN_S0, lv) for t, lv in log["edges"].get(PIN_S0, [])] + \
+         [(t, PIN_S1, lv) for t, lv in log["edges"].get(PIN_S1, [])]
+    ev.sort()
+    s0 = s1 = 0
+    out = []
+    for t, pin, lv in ev:
+        if t > t1:
+            break
+        if t >= t0 and not out:
+            out.append((t0, s1 * 2 + s0))        # trang thai dang co luc bat dau cua so
+        if pin == PIN_S0:
+            s0 = lv
+        else:
+            s1 = lv
+        if t >= t0:
+            out.append((t, s1 * 2 + s0))
+    if not out:
+        out.append((t0, s1 * 2 + s0))
+    return out
+
+
+def integrate(t_us, p_w, t0, t1, breaks=()):
+    """Tich phan hinh thang cua P(t) tren [t0, t1], cat tai cac moc 'breaks'.
+    Tra ve (mang moc thoi gian, nang luong tung doan J). P tai moc duoc noi suy tuyen tinh."""
+    tt = np.unique(np.concatenate([t_us[(t_us > t0) & (t_us < t1)], [t0, t1],
+                                   [b for b in breaks if t0 < b < t1]]).astype(float))
+    pp = np.interp(tt, t_us.astype(float), p_w)
+    e = (pp[1:] + pp[:-1]) / 2 * np.diff(tt) * 1e-6
+    return tt, e
+
+
+def energy_by_phase(t_us, p_w, phases, t0, t1):
+    breaks = [t for t, _ in phases]
+    tt, e = integrate(t_us, p_w, t0, t1, breaks)
+    pt = np.array([t for t, _ in phases], dtype=float)
+    codes = np.array([c for _, c in phases])
+    k = np.searchsorted(pt, tt[:-1], side="right") - 1
+    seg_code = codes[np.clip(k, 0, len(codes) - 1)]
+    res = {}
+    for c, name in PHASES.items():
+        m = seg_code == c
+        res[name] = {"E_J": float(np.sum(e[m])), "T_s": float(np.sum(np.diff(tt)[m]) * 1e-6)}
+    res["tong"] = {"E_J": float(np.sum(e)), "T_s": (t1 - t0) * 1e-6}
+    return res
+
+
+# ---------------------------------------------------------------- chi so mang
+def network_metrics(gw):
+    log = gw["log"]
+    ev = lambda name: [e for e in log if EV[e["event"]] == name]
+    n_tx = len(ev("TX_START"))
+    n_ack = len(ev("ACK_RX"))
+    rx_unique = len({r["seq"] for r in gw["rx"] if r["dup"] == 0})
+    t_rc = []
+    pend = None
+    for e in log:
+        if EV[e["event"]] == "DISCONNECT":
+            pend = e["t_us"]
+        elif EV[e["event"]] == "GOT_IP" and pend is not None:
+            t_rc.append((e["t_us"] - pend) * 1e-6); pend = None
+    rssi = [r["rssi"] for r in gw["rx"] if r["rssi"] != 0]
+    return {"N_TX_CREATED": n_tx, "ACK_RX": n_ack, "RX_UNIQUE": rx_unique,
+            "ti_le_nhan_pct": 100.0 * rx_unique / n_tx if n_tx else None,
+            "ti_le_ack_pct": 100.0 * n_ack / n_tx if n_tx else None,
+            "t_rc_s": t_rc, "rssi_tb_dbm": float(np.mean(rssi)) if rssi else None}
+
+
+def pulse_reference(meta, t_window_s):
+    """E_ref = V_tai^2 / R * D * T cho phep kiem chung tai xung."""
+    v = meta["v_tai_v"]; r = meta["r_tai_ohm"]; d = meta["pulse_pct"] / 100.0
+    return v * v / r * d * t_window_s

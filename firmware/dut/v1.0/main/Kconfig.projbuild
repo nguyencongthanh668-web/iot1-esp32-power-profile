@@ -1,0 +1,33 @@
+menu "IoT-1 DUT"
+    choice DUT_MODE
+        prompt "Cau hinh quan ly dien nang"
+        default DUT_C0
+        config DUT_C0
+            bool "C0: WIFI_PS_NONE, khong light-sleep"
+        config DUT_C1
+            bool "C1: WIFI_PS_MIN_MODEM (modem-sleep)"
+        config DUT_C2
+            bool "C2: MIN_MODEM + automatic light-sleep"
+    endchoice
+    config DUT_NODE_ID
+        int "node_id"
+        default 1
+    config DUT_PERIOD_MS
+        int "Chu ky gui (ms)"
+        default 5000
+    config DUT_RUN_MIN
+        int "Thoi luong cua so do (phut)"
+        default 30
+    config DUT_SETTLE_S
+        int "Thoi gian cho on dinh sau khi co IP (s)"
+        default 10
+    config DUT_SSID
+        string "SSID cua Gateway"
+        default "IOT1_GW"
+    config DUT_PASS
+        string "Mat khau Wi-Fi cua Gateway"
+        default "iot1nhom5"
+    config DUT_PM_DUMP
+        bool "In esp_pm_dump_locks() qua UART khi ket thuc (chi dung khi thu, co cam USB)"
+        default n
+endmenu

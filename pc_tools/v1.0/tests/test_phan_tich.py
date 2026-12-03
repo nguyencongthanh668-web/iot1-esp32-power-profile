@@ -1,0 +1,63 @@
+"""Kiem thu pc_tools v1.0 bang du lieu gia lap co dap an. Chay: python -m unittest discover -v"""
+import os, sys, tempfile, unittest
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import iot1lib as L
+import gia_lap
+from phan_tich_nang_luong import analyze
+
+
+class TestTichPhan(unittest.TestCase):
+    def test_hang_so(self):
+        t = np.arange(0, 1_000_001, 1000, dtype=np.int64)        # 1 s
+        _, e = L.integrate(t, np.full(len(t), 0.5), 0, 1_000_000)
+        self.assertAlmostEqual(np.sum(e), 0.5, places=9)
+
+    def test_vi_du_tuan7(self):
+        # Tuan 7, muc 7.2: U = 5 V; t = 0, 5, 13 ms; I = 100, 200, 100 mA -> E = 9,75 mJ
+        t = np.array([0, 5000, 13000]); p = 5 * np.array([0.1, 0.2, 0.1])
+        _, e = L.integrate(t, p, 0, 13000)
+        self.assertAlmostEqual(np.sum(e) * 1e3, 9.75, places=6)
+
+    def test_tong_pha_bang_tong(self):
+        t = np.arange(0, 2_000_001, 1100, dtype=np.int64)
+        p = 0.01 + 0.3 * (np.sin(t / 1e5) > 0.9)
+        ph = [(0, 0), (333_333, 1), (777_777, 0), (1_500_001, 2)]
+        r = L.energy_by_phase(t, p, ph, 0, 2_000_000)
+        s = sum(v["E_J"] for k, v in r.items() if k != "tong")
+        self.assertAlmostEqual(s, r["tong"]["E_J"], places=12)
+
+
+class TestDongBo(unittest.TestCase):
+    def test_tim_lai_a_b(self):
+        td = np.arange(0, 1800e6, 5e6)
+        tl = 1.0001 * td + 12345
+        r = L.fit_sync(td, tl)
+        self.assertAlmostEqual(r["a"], 1.0001, places=7)
+        self.assertLess(r["phan_du_max_us"], 1.0)
+
+
+class TestLuotGiaLap(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def test_nang_luong_va_chi_so(self):
+        ans = gia_lap.make(self.d, minutes=2)
+        res = analyze(self.d, plot=False)
+        self.assertTrue(res["chat_luong"]["ok"])
+        self.assertEqual(res["mang"]["N_TX_CREATED"], ans["n_tx"])
+        self.assertEqual(res["mang"]["RX_UNIQUE"], ans["n_tx"])
+        rel = abs(res["I_tb_mA"] / 1e3 - ans["I_tb_esp_A"]) / ans["I_tb_esp_A"]
+        self.assertLess(rel, 0.01, f"dong trung binh lech {rel:.3%}")
+        self.assertAlmostEqual(res["dong_bo"]["a"], ans["a"], places=6)
+
+    def test_phat_hien_mat_mau(self):
+        gia_lap.make(self.d, minutes=0.5, drop_every=5000)
+        res = analyze(self.d, plot=False)
+        self.assertFalse(res["chat_luong"]["ok"])
+        self.assertGreater(res["chat_luong"]["thieu_mau"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
