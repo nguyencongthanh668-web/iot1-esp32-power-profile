@@ -129,3 +129,5 @@ void app_main(void)
             ESP_LOGE(TAG, "loi doc I2C");
         }
     }
+
+}
