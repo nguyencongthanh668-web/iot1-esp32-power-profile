@@ -1,0 +1,86 @@
+#BAT_DAU 2
+#T2 dang thu 10000 mau (~11 s)
+cau_hinh,n,T_trungvi_us,f_thuc_Hz,jitter_us,dt_min_us,dt_max_us,mau_mat,khoang_ngan,doc_I2C_us,I_tb_mA,nhieu_sigma_mA,dinh_dinh_uA,dinh_dinh_LSB,loi_I2C
+0x4125,10000,1122.0,894.5,49.4,431,1138,0,37,480,-0.005,0.0172,125.0,5,0
+#XONG 2
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 2
+#T2 dang thu 10000 mau (~11 s)
+cau_hinh,n,T_trungvi_us,f_thuc_Hz,jitter_us,dt_min_us,dt_max_us,mau_mat,khoang_ngan,doc_I2C_us,I_tb_mA,nhieu_sigma_mA,dinh_dinh_uA,dinh_dinh_LSB,loi_I2C
+0x4125,10000,1122.0,894.9,52.6,439,1137,0,42,480,-0.004,0.0173,125.0,5,0
+#XONG 2
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 6
+scl_Hz,so_lan_doc,loi_truyen,sai_gia_tri,us_moi_lan_doc
+100000,10000,0,0,590.1
+200000,10000,0,0,354.0
+400000,10000,0,0,240.0
+#XONG 6
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 5
+#T5 cau hinh 0x4125, T = 1100 us danh dinh
+tre_us,canh_ALERT,thoi_gian_us,so_cua_so_uoc_tinh,mau_mat
+0,1005,1118740,1000,0
+300,1006,1114252,996,-4
+600,1005,1122107,1003,3
+900,1010,2174663,1944,944
+1200,1006,2243107,2005,1005
+2500,1006,3365227,3008,2008
+#T5 neu mau_mat > 0 ma canh_ALERT van ~1005: dem canh ALERT khong phat hien duoc mau bi ghi de
+#XONG 5
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 8
+#T8 tick = 1000 Hz, moi vong co 300 us xu ly
+cach_tao_tre,yeu_cau_us,n,thuc_te_tb_us,lech_max_us,troi_tich_luy_us
+vTaskDelay,1000,200,999.96,8.00,-8.0
+vTaskDelayUntil,1000,200,1000.00,0.00,0.0
+esp_timer,1000,200,999.76,48.00,-48.0
+vTaskDelay,5000,200,5000.00,0.00,0.0
+vTaskDelayUntil,5000,200,5000.00,0.00,0.0
+esp_timer,5000,200,5000.00,0.00,0.0
+vTaskDelay,10000,200,10000.00,0.00,0.0
+vTaskDelayUntil,10000,200,10000.00,0.00,0.0
+esp_timer,10000,200,10000.00,0.00,0.0
+vTaskDelay,30000,200,30000.00,0.00,0.0
+vTaskDelayUntil,30000,200,30000.00,0.00,0.0
+esp_timer,30000,200,30000.00,0.00,0.0
+esp_rom_delay_us,1,200,1.70,1.00,140.0
+esp_rom_delay_us,10,200,10.71,3.00,142.0
+esp_rom_delay_us,50,200,50.73,3.00,146.0
+esp_rom_delay_us,200,200,200.74,1.00,147.0
+#XONG 8
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 0
+#T0 GPIO_OUT_REG 0x3FF44004: sau W1TS bit = 1, sau W1TC bit = 0: DAT
+cach_ghi,chu_ky_CPU,ns
+vong_rong,7.0,29
+gpio_set_level,67.2,280
+REG_WRITE,19.4,81
+#XONG 0
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 7
+#T7 nhan nut BOOT dung 20 lan trong 20 s, moi giay mot lan
+#T7 44 canh, cum rung dai nhat 327 us
+chong_rung_ms,so_lan_dem,sai_so_voi_20
+0,19,-1
+1,18,-2
+2,18,-2
+5,18,-2
+10,18,-2
+15,18,-2
+20,18,-2
+30,18,-2
+50,18,-2
+#XONG 7
