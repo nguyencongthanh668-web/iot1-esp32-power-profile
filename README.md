@@ -1,6 +1,6 @@
 # iot1-esp32-power-profile
 
-Hồ sơ công suất node Wi-Fi IoT dùng ESP32 (đề tài IoT-1, học phần Kỹ thuật Vi xử lý, Nhóm 5, lớp 176032).
+Hồ sơ công suất node Wi-Fi IoT dùng ESP32 (đề tài IoT-1, học phần Kỹ thuật Vi xử lý, Nhóm 3, lớp 176032).
 
 Hệ đo so sánh ba cấu hình quản lý điện năng của một node ESP32 gửi UDP 64 byte mỗi 5 s:
 C0 (WIFI_PS_NONE), C1 (WIFI_PS_MIN_MODEM), C2 (MIN_MODEM + automatic light-sleep).
