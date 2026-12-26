@@ -1,0 +1,8 @@
+# phim2_truoc, U1, test_phan_cung, 25/12/2026 23:12. 
+
+#BAT_DAU 2
+#T2 dang thu 10000 mau (~11 s)
+cau_hinh,n,T_trungvi_us,f_thuc_Hz,jitter_us,dt_min_us,dt_max_us,mau_mat,khoang_ngan,doc_I2C_us,I_tb_mA,nhieu_sigma_mA,dinh_dinh_uA,dinh_dinh_LSB,loi_I2C
+0x4125,10000,1122.0,892.6,32.5,429,1138,0,16,479,-0.004,0.0171,125.0,5,0
+#XONG 2
+
