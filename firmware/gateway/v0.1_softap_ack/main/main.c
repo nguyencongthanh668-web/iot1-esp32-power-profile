@@ -4,7 +4,7 @@
  *
  * - Phat SoftAP "IOT1_GW" (WPA2, kenh 6, beacon 100 TU, DTIM 1).
  * - Nhan goi DATA cong 5005, tra ACK (run_id, seq) ngay, in 1 dong moi goi.
- * Han che: chua phat xung bao nhan cho logger, chua loai goi trung, log dang chu de doc.
+ * Chua co: xung GW_RX, loai goi trung, ghi log CSV, nhan log cua DUT (co o v1.0).
  * Co the thu truoc voi dien thoai/PC: gui UDP 64 byte vao 192.168.4.1:5005.
  */
 #include <stdio.h>

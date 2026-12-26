@@ -1,10 +1,10 @@
 """
 phan_tich_v01.py v0.1 (Tuan 13) - phan tich toi thieu mot file logger
-- Doc dong S,idx,t_us,raw (dinh dang CSV du kien cua logger).
+- Doc dong S,idx,t_us,raw (logger v0.2 / v0.3 / v1.0 deu dung dinh dang nay).
 - Doi raw -> dong: I = raw x 2,5 uV / 0,1 ohm.  Cong suat P = V0 x I (V0 co dinh).
 - Tich phan hinh thang theo timestamp that; dong trung binh co trong so thoi gian.
 - Kiem tra: khoang mau lon nhat (<= 10 ms), so mau thieu (sample_index nhay coc).
-Han che: chua hieu chuan, chua tru dong nen cua kit, chua tach pha theo marker.
+Chua co: hieu chuan, tru dong nen, phan pha theo marker, chi so mang (co o v0.2, v1.0).
 Chay:  python phan_tich_v01.py sim.csv --v0 3.3
 """
 import argparse

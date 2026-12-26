@@ -1,0 +1,17 @@
+menu "IoT-1 Gateway"
+    config GW_SSID
+        string "SSID"
+        default "IOT1_GW"
+    config GW_PASS
+        string "Mat khau (>= 8 ky tu)"
+        default "iot1nhom5"
+    config GW_CHANNEL
+        int "Kenh Wi-Fi"
+        default 6
+    config GW_BEACON_TU
+        int "Beacon interval (TU)"
+        default 100
+    config GW_DTIM
+        int "DTIM period"
+        default 1
+endmenu

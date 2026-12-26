@@ -1,5 +1,5 @@
 /*
- * iot1_protocol.h - protocol_v1 dung chung cho DUT va Gateway (IoT-1, Nhom 5)
+ * iot1_protocol.h - protocol_v1 dung chung cho DUT va Gateway (IoT-1, Nhom 3)
  *
  * Moi goi bat dau bang magic "IOT1" va 1 byte loai goi.
  * Kich thuoc goi DATA co dinh 64 byte (payload ung dung theo de bai).
