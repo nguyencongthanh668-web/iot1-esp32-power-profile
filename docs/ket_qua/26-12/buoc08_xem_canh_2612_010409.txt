@@ -1,0 +1,1 @@
+#TONG mau=40105 canh_S0=0 canh_S1=0 canh_GW_RX=0
