@@ -49,6 +49,7 @@ typedef struct __attribute__((packed)) {
 typedef enum {
     EV_BOOT = 0, EV_RUN_START = 1, EV_CONNECT_START, EV_GOT_IP, EV_DISCONNECT,
     EV_TX_START, EV_ACK_RX, EV_TIMEOUT, EV_SEND_ERR, EV_TX_END, EV_RUN_END,
+    EV_TAO,               /* 11, tu DUT v1.1: tao mot ban tin (co the chua gui) */
 } iot1_event_t;
 
 #define IOT1_LOG_PER_PKT  80   /* 80 x 16 = 1280 byte moi goi LOG */

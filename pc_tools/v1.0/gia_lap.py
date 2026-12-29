@@ -12,7 +12,7 @@ LSB_V = 2.5e-6
 
 
 def make(folder, minutes=2.0, period_s=5.0, i_idle=2.3e-3, i_tx=120e-3, t_tx=0.03, i_nen=1.5e-3,
-         r=0.1, v0=3.3, a=1.0000500, b=-2_000_000.0, dt_us=1100, jitter_us=30, drop_every=0, run_id=12345, seed=1):
+         r=0.1, v0=3.3, gom=1, a=1.0000500, b=-2_000_000.0, dt_us=1100, jitter_us=30, drop_every=0, run_id=12345, seed=1):
     rng = np.random.default_rng(seed)
     os.makedirs(folder, exist_ok=True)
     T_us = int(minutes * 60e6)
@@ -21,8 +21,10 @@ def make(folder, minutes=2.0, period_s=5.0, i_idle=2.3e-3, i_tx=120e-3, t_tx=0.0
     n_tx = int(minutes * 60 // period_s)
     tx_start_log = [run_start_log + int((k + 0.5) * period_s * 1e6) for k in range(n_tx)]
     run_end_log = run_start_log + T_us
+    # gom > 1: chi ban tin cuoi moi nhom (va ban tin cuoi luot) moi gui; cac ban tin khac chi nhay S0 200 us
+    gui = [(k + 1) % gom == 0 or k == n_tx - 1 for k in range(n_tx)]
     # S0 cao trong t_tx sau moi lan gui
-    s0 = [(t, 1) for t in tx_start_log] + [(t + int(t_tx * 1e6), 0) for t in tx_start_log]
+    s0 = [(t, 1) for t in tx_start_log] + [(t + (int(t_tx * 1e6) if g else 200), 0) for t, g in zip(tx_start_log, gui)]
     t_log_end = run_end_log + 2_000_000
     ts = np.arange(t_start_log, t_log_end, dt_us).astype(np.int64)
     ts = ts + rng.integers(-jitter_us, jitter_us + 1, len(ts))
@@ -30,15 +32,15 @@ def make(folder, minutes=2.0, period_s=5.0, i_idle=2.3e-3, i_tx=120e-3, t_tx=0.0
 
     def i_true(t):
         i = np.full(len(t), i_idle + i_nen)
-        for t_s in tx_start_log:
+        for t_s in [x for x, g in zip(tx_start_log, gui) if g]:
             i[(t >= t_s) & (t < t_s + t_tx * 1e6)] = i_tx + i_nen
         return i
 
     raw = np.round(i_true(ts) * r / LSB_V).astype(int)
     with open(os.path.join(folder, "logger.csv"), "w") as f:
         f.write(f"#HDR,logger_v1.0,run_id={run_id},cfg=0x4125,r_shunt=0.100,pulse_pct=0\n")
-        events = [("E", 32, lv, t) for t, lv in s0] + [("E", 19, 1, t + 3000) for t in tx_start_log] + \
-                 [("E", 19, 0, t + 3050) for t in tx_start_log]
+        events = [("E", 32, lv, t) for t, lv in s0] + [("E", 19, 1, t + 3000) for t, g in zip(tx_start_log, gui) if g] + \
+                 [("E", 19, 0, t + 3050) for t, g in zip(tx_start_log, gui) if g]
         k_e = 0
         events.sort(key=lambda x: x[3])
         idx = 0
@@ -53,12 +55,17 @@ def make(folder, minutes=2.0, period_s=5.0, i_idle=2.3e-3, i_tx=120e-3, t_tx=0.0
     to_dut = lambda tl: int((tl - b) / a)
     with open(os.path.join(folder, "gateway.csv"), "w") as f:
         f.write("#GW_HDR,gateway_v1.0,ssid=IOT1_GW,channel=6,beacon_tu=100,dtim=1,port=5005\n")
+        cho = []
         for k, t in enumerate(tx_start_log):
-            f.write(f"G,{t + 3000},{run_id},{k},-45,0\n")
+            cho.append(k)
+            if gui[k]:
+                for q in cho: f.write(f"G,{t + 3000},{run_id},{q},-45,0\n")
+                cho = []
         log = [(to_dut(run_start_log - 1_000_000), 0, 2), (to_dut(run_start_log - 500_000), 0, 3),
                (to_dut(run_start_log), 0, 1)]
         for k, t in enumerate(tx_start_log):
-            log += [(to_dut(t), k, 5), (to_dut(t) + 8000, k, 6), (to_dut(t) + int(t_tx * 1e6), k, 9)]
+            if gom > 1: log.append((to_dut(t), k, 11))
+            if gui[k]: log += [(to_dut(t), k, 5), (to_dut(t) + 8000, k, 6), (to_dut(t) + int(t_tx * 1e6), k, 9)]
         log.append((to_dut(run_end_log), n_tx, 10))
         for tl, seq, ev in log:
             f.write(f"L,{run_id},{tl},{seq},{ev}\n")
@@ -71,8 +78,8 @@ def make(folder, minutes=2.0, period_s=5.0, i_idle=2.3e-3, i_tx=120e-3, t_tx=0.0
         json.dump(meta, f, indent=2)
     # dap an (bo qua sut ap tren shunt de don gian: r_day = 0, V_DUT = V0 - I_tot * r)
     T = T_us * 1e-6
-    i_avg_esp = i_idle + (i_tx - i_idle) * n_tx * t_tx / T
-    return {"T_s": T, "n_tx": n_tx, "I_tb_esp_A": i_avg_esp, "a": a, "b": b}
+    i_avg_esp = i_idle + (i_tx - i_idle) * sum(gui) * t_tx / T
+    return {"T_s": T, "n_tx": n_tx, "n_goi": sum(gui), "I_tb_esp_A": i_avg_esp, "a": a, "b": b}
 
 
 if __name__ == "__main__":

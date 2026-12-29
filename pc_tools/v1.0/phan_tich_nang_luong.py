@@ -35,8 +35,8 @@ def analyze(folder, tai_xung=False, plot=True):
     i_esp = i_tot - L.baseline_a(meta)
     p = L.power_w(i_tot, i_esp, meta)
 
-    # Dong bo: canh len S0 tren logger <-> su kien TX_START trong log RAM cua DUT
-    tx_dut = [e["t_us"] for e in gw["log"] if L.EV[e["event"]] == "TX_START"]
+    # Dong bo: canh len S0 tren logger <-> su kien TAO (v1.1) hoac TX_START (v1.0) trong log RAM cua DUT
+    tx_dut = L.moc_s0(gw)
     s0_up = L.edge_times(log, L.PIN_S0, 1)
     s0_up, n_bo = L.ghep_canh(tx_dut, s0_up)
     sync = L.fit_sync(tx_dut, s0_up)
@@ -70,7 +70,8 @@ def analyze(folder, tai_xung=False, plot=True):
         "theo_pha": e_ph,
         "lech_tong_pha_pct": 100 * abs(sum(v["E_J"] for k, v in e_ph.items() if k != "tong") - E) / abs(E) if E else None,
         "mang": net,
-        "kiem_tra_GW_RX": {"canh_GW_RX": gw_edges, "RX_UNIQUE": net["RX_UNIQUE"], "khop": gw_edges == net["RX_UNIQUE"]},
+        "kiem_tra_GW_RX": {"canh_GW_RX": gw_edges, "RX_UNIQUE": net["RX_UNIQUE"], "SO_GOI_CO_ACK": net["SO_GOI_CO_ACK"],
+                           "khop": gw_edges == net["SO_GOI_CO_ACK"]},
     })
     if plot:
         _plot(folder, t, i_tot, log, t0)

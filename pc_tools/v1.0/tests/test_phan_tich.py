@@ -1,4 +1,4 @@
-"""Kiem thu pc_tools v1.0 bang du lieu gia lap co dap an. Chay: python -m unittest discover -v"""
+"""Kiem thu pc_tools v1.0 bang du lieu gia lap co dap an. Chay: python tests/test_phan_tich.py -v"""
 import os, sys, tempfile, unittest
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -69,10 +69,10 @@ class TestLuotGiaLap(unittest.TestCase):
         gia_lap.make(self.d, minutes=2)
         goc = analyze(self.d, plot=False)
         p = os.path.join(self.d, "logger.csv")
-        dong = open(p).read().split("\n")
+        with open(p) as f: dong = f.read().split("\n")
         nhieu = [f"E,{pin},{lv},{3_100_000 + i * 7000 + lv0 * 900}" for i in range(12)
                  for pin in (32, 33) for lv0, lv in ((0, 1), (1, 0))]
-        open(p, "w").write("\n".join(dong[:1] + nhieu + dong[1:]))
+        with open(p, "w") as f: f.write("\n".join(dong[:1] + nhieu + dong[1:]))
         res = analyze(self.d, plot=False)
         self.assertEqual(res["dong_bo"]["canh_nhieu_bo_dau"], 12)
         self.assertLess(res["dong_bo"]["phan_du_max_us"], 100)
@@ -82,8 +82,9 @@ class TestLuotGiaLap(unittest.TestCase):
         """Mat dong G tren USB nhung DUT co ACK thi van tinh la da nhan."""
         ans = gia_lap.make(self.d, minutes=2)
         p = os.path.join(self.d, "gateway.csv")
-        dong = [x for x in open(p).read().split("\n") if not x.startswith(("G,",)) or x.split(",")[3] not in ("5", "6")]
-        open(p, "w").write("\n".join(dong))
+        with open(p) as f: tat_ca = f.read().split("\n")
+        dong = [x for x in tat_ca if not x.startswith(("G,",)) or x.split(",")[3] not in ("5", "6")]
+        with open(p, "w") as f: f.write("\n".join(dong))
         res = analyze(self.d, plot=False)
         self.assertEqual(res["mang"]["RX_UNIQUE"], ans["n_tx"])
         self.assertEqual(res["mang"]["dong_G_mat_do_USB"], 2)
@@ -94,6 +95,25 @@ class TestLuotGiaLap(unittest.TestCase):
         res = analyze(self.d, plot=False)
         self.assertFalse(res["chat_luong"]["ok"])
         self.assertGreater(res["chat_luong"]["thieu_mau"], 0)
+
+    def test_gom_tin(self):
+        """Gom 6 ban tin mot goi: dem theo ban tin, chia nang luong theo ban tin, tre trung binh dung."""
+        d = gia_lap.make(self.d, minutes=5, gom=6)                 # 60 ban tin, 10 goi
+        r = analyze(self.d, plot=False); m = r["mang"]
+        self.assertEqual((m["N_TX_CREATED"], m["RX_UNIQUE"], m["ACK_RX"]), (60, 60, 60))
+        self.assertEqual((m["SO_GOI_UDP"], m["SO_GOI_CO_ACK"], m["ban_tin_moi_goi"]), (10, 10, 6))
+        self.assertTrue(r["kiem_tra_GW_RX"]["khop"])
+        self.assertAlmostEqual(r["mJ_moi_ban_tin"], r["E_J"] * 1000 / 60, places=9)
+        self.assertAlmostEqual(r["I_tb_mA"], d["I_tb_esp_A"] * 1000, delta=0.02 * d["I_tb_esp_A"] * 1000)
+        self.assertAlmostEqual(m["tre_max_s"], 25.008, delta=0.002)
+        self.assertAlmostEqual(m["tre_tb_s"], 12.508, delta=0.002)
+        self.assertEqual(r["dong_bo"]["n_cap"], 60)
+
+    def test_gom_tin_con_du(self):
+        """13 ban tin gom 6: goi cuoi chi co 1 ban tin, khong ban tin nao bi bo sot."""
+        gia_lap.make(self.d, minutes=65 / 60, gom=6)
+        m = analyze(self.d, plot=False)["mang"]
+        self.assertEqual((m["N_TX_CREATED"], m["RX_UNIQUE"], m["SO_GOI_UDP"]), (13, 13, 3))
 
     def test_mat_mau_an(self):
         """I5: mat 225 mau nhung sample_index van lien; ca hai cong cu phai dem dung 225."""

@@ -1,5 +1,5 @@
 """
-iot1lib.py - thu vien phan tich dung chung cho pc_tools v1.0 (IoT-1, Nhom 5)
+iot1lib.py - thu vien phan tich dung chung cho pc_tools v1.0 (IoT-1, Nhom 3)
 
 Doc log cua logger (S/E), Gateway (G/L) va meta.json; doi raw INA226 ra dong dien;
 dong bo dong ho DUT -> logger; tich phan nang luong theo pha; tinh cac chi so cua de bai.
@@ -11,7 +11,8 @@ import numpy as np
 LSB_V = 2.5e-6          # buoc dien ap shunt cua INA226 (V/bit)
 PIN_S0, PIN_S1, PIN_GWRX = 32, 33, 19   # chan logger
 EV = {0: "BOOT", 1: "RUN_START", 2: "CONNECT_START", 3: "GOT_IP", 4: "DISCONNECT",
-      5: "TX_START", 6: "ACK_RX", 7: "TIMEOUT", 8: "SEND_ERR", 9: "TX_END", 10: "RUN_END"}
+      5: "TX_START", 6: "ACK_RX", 7: "TIMEOUT", 8: "SEND_ERR", 9: "TX_END", 10: "RUN_END",
+      11: "TAO"}          # TAO: DUT v1.1 tao mot ban tin (co the chua gui, dang gom)
 PHASES = {0: "cho", 1: "giao_tiep", 2: "ket_noi", 3: "du_phong"}
 
 
@@ -232,14 +233,27 @@ def energy_by_phase(t_us, p_w, phases, t0, t1):
 
 
 # ---------------------------------------------------------------- chi so mang
+def moc_s0(gw):
+    """Cac moc gio DUT ung voi canh len S0. DUT v1.1 co su kien TAO moi ban tin; v1.0 thi dung TX_START."""
+    tao = [e["t_us"] for e in gw["log"] if EV[e["event"]] == "TAO"]
+    return tao if tao else [e["t_us"] for e in gw["log"] if EV[e["event"]] == "TX_START"]
+
+
 def network_metrics(gw):
+    """Moi so dem deu theo BAN TIN 64 byte, khong theo goi UDP. Khong gom tin thi hai so bang nhau."""
     log = gw["log"]
     ev = lambda name: [e for e in log if EV[e["event"]] == name]
-    n_tx = len(ev("TX_START"))
-    n_ack = len(ev("ACK_RX"))
+    tao = {e["seq"]: e["t_us"] for e in (ev("TAO") or ev("TX_START"))}      # seq -> gio tao ban tin
+    n_tx = len(tao)
+    # ban tin nam trong goi nao: tu sau goi truoc toi seq cua goi nay
+    trong_goi, truoc = {}, -1
+    for s in sorted(e["seq"] for e in ev("TX_START")):
+        trong_goi[s] = [q for q in range(truoc + 1, s + 1) if q in tao]; truoc = s
     # DUT nhan duoc ACK thi Gateway chac chan da nhan goi, ke ca khi dong G bi mat tren USB
     seq_g = {r["seq"] for r in gw["rx"]}
-    seq_ack = {e["seq"] for e in ev("ACK_RX")}
+    seq_ack = {q for e in ev("ACK_RX") for q in trong_goi.get(e["seq"], [e["seq"]])}
+    n_ack = len(seq_ack)
+    tre = [(e["t_us"] - tao[q]) * 1e-6 for e in ev("ACK_RX") for q in trong_goi.get(e["seq"], []) if q in tao]
     rx_unique = len(seq_g | seq_ack)
     t_rc = []
     pend = None
@@ -249,7 +263,10 @@ def network_metrics(gw):
         elif EV[e["event"]] == "GOT_IP" and pend is not None:
             t_rc.append((e["t_us"] - pend) * 1e-6); pend = None
     rssi = [r["rssi"] for r in gw["rx"] if r["rssi"] != 0]
-    return {"N_TX_CREATED": n_tx, "ACK_RX": n_ack, "RX_UNIQUE": rx_unique,
+    n_goi = len(trong_goi)
+    return {"N_TX_CREATED": n_tx, "SO_GOI_UDP": n_goi, "ban_tin_moi_goi": n_tx / n_goi if n_goi else None,
+            "SO_GOI_CO_ACK": len(ev("ACK_RX")), "tre_tb_s": float(np.mean(tre)) if tre else None,
+            "tre_max_s": float(np.max(tre)) if tre else None, "ACK_RX": n_ack, "RX_UNIQUE": rx_unique,
             "dong_G_mat_do_USB": len(seq_ack - seq_g),
             "ti_le_nhan_pct": 100.0 * rx_unique / n_tx if n_tx else None,
             "ti_le_ack_pct": 100.0 * n_ack / n_tx if n_tx else None,

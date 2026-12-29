@@ -1,0 +1,2 @@
+# Phat DTIM moi 10 beacon (khoang 1,024 s): DUT che do MIN_MODEM chi can thuc moi 10 beacon
+CONFIG_GW_DTIM=10
