@@ -6,13 +6,15 @@ Dau ra:  summary.json va dothi.png trong cung thu muc.
 
 Chay:  python phan_tich_nang_luong.py data/<run_id>
        python phan_tich_nang_luong.py data/<run_id> --tai-xung     (luot kiem chung tai xung)
+       python phan_tich_nang_luong.py data/<run_id> --tai-xung --nen data/<run_id_nen>
+       (tru dong nen do rieng luc tai tat)
 """
 import argparse, json, os, sys
 import numpy as np
 import iot1lib as L
 
 
-def analyze(folder, tai_xung=False, plot=True):
+def analyze(folder, tai_xung=False, plot=True, nen=None):
     meta = L.read_meta(os.path.join(folder, "meta.json"))
     log = L.read_logger(os.path.join(folder, "logger.csv"))
     q = L.quality(log, meta.get("max_gap_us", 10_000))
@@ -23,12 +25,25 @@ def analyze(folder, tai_xung=False, plot=True):
     if tai_xung:
         # Luot tai xung: khong co DUT, tinh tren toan bo ban ghi, so voi E_ref
         t0, t1 = int(t[0]), int(t[-1])
-        p = (meta.get("v0_v", 3.3) - i_tot * meta.get("r_shunt_ohm", 0.1)) * i_tot
-        _, e = L.integrate(t, p, t0, t1)
-        e_ina = float(np.sum(e)); T = (t1 - t0) * 1e-6
+        T = (t1 - t0) * 1e-6
+
+        def nang_luong(i):
+            p = (meta.get("v0_v", 3.3) - i * meta.get("r_shunt_ohm", 0.1)) * i
+            return float(np.sum(L.integrate(t, p, t0, t1)[1]))
+
+        i_nen = 0.0
+        if nen:
+            m_nen = L.read_meta(os.path.join(nen, "meta.json"))
+            i_nen = float(np.mean(L.current_a(L.read_logger(os.path.join(nen, "logger.csv"))["raw"], m_nen)))
+        e_tho, e_ina = nang_luong(i_tot), nang_luong(i_tot - i_nen)
         e_ref = L.pulse_reference(meta, T)
+        lech = abs(e_ina - e_ref) / e_ref
         out["tai_xung"] = {"E_INA_J": e_ina, "E_ref_J": e_ref, "T_s": T,
-                           "sai_lech_pct": 100 * abs(e_ina - e_ref) / e_ref, "dat_5pct": abs(e_ina - e_ref) / e_ref <= 0.05}
+                           "sai_lech_pct": 100 * lech, "dat_5pct": lech <= 0.05}
+        if nen:
+            out["tai_xung"].update({"luot_nen": os.path.basename(os.path.normpath(nen)), "I_nen_mA": i_nen * 1e3,
+                                    "E_INA_chua_tru_nen_J": e_tho,
+                                    "sai_lech_chua_tru_nen_pct": 100 * abs(e_tho - e_ref) / e_ref})
         return out
 
     gw = L.read_gateway(os.path.join(folder, "gateway.csv"), meta.get("dut_run_id"))
@@ -99,8 +114,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder")
     ap.add_argument("--tai-xung", action="store_true")
+    ap.add_argument("--nen", help="luot do nen luc tai tat, chi dung voi --tai-xung")
     a = ap.parse_args()
-    res = analyze(a.folder, a.tai_xung)
+    if a.nen and not a.tai_xung:
+        ap.error("--nen chi dung cung --tai-xung")
+    res = analyze(a.folder, a.tai_xung, nen=a.nen)
     with open(os.path.join(a.folder, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=2)
     print(json.dumps(res, ensure_ascii=False, indent=2))

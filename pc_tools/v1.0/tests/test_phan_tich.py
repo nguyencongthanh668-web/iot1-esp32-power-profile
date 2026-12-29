@@ -1,5 +1,5 @@
 """Kiem thu pc_tools v1.0 bang du lieu gia lap co dap an. Chay: python tests/test_phan_tich.py -v"""
-import os, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -77,6 +77,27 @@ class TestLuotGiaLap(unittest.TestCase):
         self.assertEqual(res["dong_bo"]["canh_nhieu_bo_dau"], 12)
         self.assertLess(res["dong_bo"]["phan_du_max_us"], 100)
         self.assertAlmostEqual(res["E_J"], goc["E_J"], places=9)
+
+    def test_tru_nen_tai_xung(self):
+        """Dong du luc tai tat lam lech tai xung 1 %; tru nen do rieng thi het lech."""
+        def ghi(ten, i_on):
+            d = os.path.join(self.d, ten); os.makedirs(d)
+            t = np.arange(0, 20_000_000, 1000)
+            i = np.where(t % 100_000 < 1000, i_on, 0.0) + 1e-3          # D = 1 %, nen 1 mA
+            raw = np.round(i * 0.1 / 2.5e-6).astype(int)
+            with open(os.path.join(d, "logger.csv"), "w") as f:
+                f.write("#HDR,logger_v1.0,run_id=1,cfg=0x4125,r_shunt=0.100,pulse_pct=1\n")
+                f.write("".join(f"S,{k},{x},{y}\n" for k, (x, y) in enumerate(zip(t, raw))))
+                f.write(f"#END,run_id=1,samples={len(t)},drop=0\n")
+            with open(os.path.join(d, "meta.json"), "w") as f:
+                json.dump({"run_id": ten, "v0_v": 3.3, "r_shunt_ohm": 0.1, "ina_cfg": "0x4125",
+                           "pulse_pct": 1, "v_tai_v": 3.29, "r_tai_ohm": 32.9}, f)
+            return d
+        xung, nen = ghi("xung", 0.1), ghi("nen", 0.0)
+        self.assertGreater(analyze(xung, tai_xung=True)["tai_xung"]["sai_lech_pct"], 50)
+        kq = analyze(xung, tai_xung=True, nen=nen)["tai_xung"]
+        self.assertAlmostEqual(kq["I_nen_mA"], 1.0, places=6)
+        self.assertLess(kq["sai_lech_pct"], 0.5)
 
     def test_mat_dong_G(self):
         """Mat dong G tren USB nhung DUT co ACK thi van tinh la da nhan."""
