@@ -1,0 +1,22 @@
+# bon_cach_lay_mau, U1, test_phan_cung, 28/12/2026 16:15. 
+
+#BAT_DAU b
+#b lay mau 4 s, cau hinh 0x4125, mau that ra moi 1122 us
+cach,so_lan_doc,mau_moi,doc_trung,mau_mat,mat_pct,tre_tu_ALERT_tb_us,tre_max_us,im_lang_cuoi_ms,lan_phuc_hoi
+CHI_DELAY (cho 1000 us roi doc),2685,2685,0,881,24.7,640,2241,0,0
+CHI_TIMER (esp_timer 1100 us),3636,3433,203,132,3.7,551,2063,1,0
+CHI_NGAT (co 1 lan loi I2C),1500,1500,0,2065,57.9,8,13,2318,0
+NGAT_VA_TIMER (co 1 lan loi I2C),3547,3547,0,18,0.5,8,13,0,1
+#XONG b
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU b
+#b lay mau 4 s, cau hinh 0x4125, mau that ra moi 1122 us
+cach,so_lan_doc,mau_moi,doc_trung,mau_mat,mat_pct,tre_tu_ALERT_tb_us,tre_max_us,im_lang_cuoi_ms,lan_phuc_hoi
+CHI_DELAY (cho 1000 us roi doc),2684,2684,0,881,24.7,641,2242,0,0
+CHI_TIMER (esp_timer 1100 us),3636,3439,197,126,3.5,550,2063,1,0
+CHI_NGAT (co 1 lan loi I2C),1500,1500,0,2065,57.9,8,13,2318,0
+NGAT_VA_TIMER (co 1 lan loi I2C),3547,3547,0,18,0.5,8,13,0,1
+#XONG b
+

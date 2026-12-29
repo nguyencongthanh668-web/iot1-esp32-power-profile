@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228_024026",
+  "cau_hinh": "",
+  "bat_dau": "2026-12-28T02:40:27.392354",
+  "thoi_luong_ghi_s": 22.1,
+  "v0_v": 3.3,
+  "r_shunt_ohm": 0.1,
+  "r_day_ohm": 0.0,
+  "ina_cfg": "0x4125",
+  "max_gap_us": 10000,
+  "ghi_chu": "330 co C1",
+  "git_commit": "16deef6"
+}
