@@ -40,3 +40,25 @@ Bốn số đầu trong tên file là ngày đo, ví dụ `2512` là ngày 25/12
 - Nền đo riêng lúc tải tắt: `20261229_142213`, 0,0357 mA.
 - Tính lại: `python phan_tich_nang_luong.py <luot> --tai-xung --nen <luot_nen>`.
 - Các lượt `125907`, `130236`, `131039`, `132559`, `133057` không có dòng tải vì MOSFET không dẫn.
+
+## Bốn cách gửi ở chế độ C2, tối 29/12
+
+| Lượt | Thư mục | Gom tin | DTIM | mJ mỗi bản tin | So với T1 |
+|---|---|---|---|---|---|
+| T1 | `20261229_173851_C2` | không | 1 | 168,4 | mốc |
+| T2 | `20261229_182509_C2` | 6 | 1 | 150,0 | giảm 10,9 % |
+| T4 | `20261229_201705_C2` | không | 10 | 65,4 | giảm 61,2 % |
+| T3 | `20261229_192312_C2` | 6 | 10 | 46,7 | giảm 72,2 % |
+
+Mỗi lượt 30 phút, nhận 359/359. Mỗi cách mới đo một lượt.
+
+## G4, thời gian kết nối lại, tối 29/12
+
+| Cấu hình | Thư mục | Nối lại được | Từ lúc tắt U4 tới lúc có IP (trung vị) |
+|---|---|---|---|
+| C2 | `20261229_211604_C2` | 10/10 | 12,0 s |
+| C1 | `20261229_213304_C1` | 15/15 | 12,0 s |
+| C0 lượt 1 | `20261229_214817_C0` | 10/15 | 11,9 s |
+| C0 lượt 2 | `20261229_221116_C0` | 6/14 | 12,1 s |
+
+G4 ở C0 **không đạt**. Lý do và cách sửa ở mục 38 của `docs/NHAT_KY_LOI_VA_SUA.md`. `anh_toi` là ảnh màn hình và đồ thị, `nhac_g4.py` là công cụ nhắc giờ bấm nút.

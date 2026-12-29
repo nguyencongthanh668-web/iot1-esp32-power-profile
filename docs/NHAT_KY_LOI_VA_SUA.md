@@ -41,6 +41,12 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 | 31 | 29/12 | C0 | Năng lượng có thể cao hơn thật khoảng 3 % | Còn tồn tại, ghi là giới hạn |
 | 32 | 29/12 | D7 | Lệch 6,33 %, quá mức 5 % vì chưa trừ nền | Đã xác nhận |
 | 33 | 29/12 | D7 lặp lại | Khoảng trống 22 ms, `drop` = 1 | Chưa rõ nguyên nhân, chỉ dùng đối chiếu |
+| 34 | 29/12 | T1 đến T4 | GND của U4 hở với mạch | Đã xác nhận |
+| 35 | 29/12 | H2 ở T3, T4 | Sai số đồng bộ 1776 và 1717 µs khi DTIM 10 | Còn tồn tại, ghi là giới hạn |
+| 36 | 29/12 | T4 | Khoảng trống 22 ms, mất 19 mẫu | Chưa rõ nguyên nhân, giống mục 33 |
+| 37 | 29/12 | T3, G4 | Ba lượt dừng sớm | Đã đo lại |
+| 38 | 29/12 | G4 | Ở C0, U3 không biết đã mất mạng | Đã sửa, chờ đo |
+| 39 | 29/12 | T1 đến T4 | Dự kiến thấp hơn số đo 5 đến 10 mJ | Ghi theo số đo |
 
 ## 2. Chi tiết từng lỗi
 
@@ -249,14 +255,45 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 - **Nguyên nhân:** chưa rõ. Khoảng trống dài hơn một chút so với thời gian chờ 20 ms của Logger, nên có thể là một lần tự phục hồi, đây chỉ là phỏng đoán.
 - **Xử lý:** chỉ dùng để đối chiếu.
 
+### 34. GND của U4 hở với mạch (29/12)
+- **Hiện tượng:** đo được khoảng 8 MΩ giữa GND của U4 và GND của mạch. Trước đó hai bên chỉ thông nhau qua cáp USB vào laptop.
+- **Sửa:** nối lại dây GND trước khi đo T1. Ở T1 đến T4 số xung GW_RX khớp số gói.
+
+### 35. H2: đồng bộ vượt mức khi DTIM 10 (29/12)
+- **Kết quả:** T3 1776 µs, T4 1717 µs, yêu cầu dưới 1122 µs. T1 và T2 đạt (527 và 515 µs).
+- **Nguyên nhân (suy luận):** U3 ngủ lâu hơn nên đồng hồ lệch nhiều hơn giữa hai xung S0.
+- **Ảnh hưởng:** năng lượng gần như không đổi vì cửa sổ dài 30 phút và các pha chia theo S0, S1 do U1 ghi.
+
+### 36. T4: khoảng trống 22 ms (29/12)
+- `20261229_201705_C2` có `drop` = 1, mất 19 trên 1,63 triệu mẫu. Giống mục 33, chưa rõ nguyên nhân. Giữ kết quả.
+
+### 37. Ba lượt dừng sớm (29/12)
+- `20261229_192233_C2` và `20261229_214751_C0` dừng sau 7 s, `20261229_211154_C2` dừng sau 231 s. Đã chạy lại, không dùng ba lượt này.
+
+### 38. G4: ở C0, U3 không biết đã mất mạng (29/12)
+- **Kết quả sai:** ba đoạn dài khoảng 150 đến 180 s không có ACK. Lượt `20261229_214817_C0`: giây 227 đến 407. Lượt `20261229_221116_C0`: giây 154 đến 303 và 364 đến 538. U3 nhận ra 10/15 và 6/14 lần tắt U4. C1 (15/15) và C2 (10/10) không gặp.
+- **Nguyên nhân:** **chưa xác nhận.** Cả ba đoạn bắt đầu ở một lần giữ EN ngắn hoặc bị nhả giữa chừng, nên nghi U4 phát sóng lại trước khi U3 kết luận mất mạng. Nhưng sau đó có 5 lần giữ đủ 10 s mà U3 vẫn không nhận ra.
+- **Code cũ (DUT v1.0):**
+  ```c
+  log_ev(acked ? EV_ACK_RX : EV_TIMEOUT, seq);
+  ```
+- **Sai ở chỗ:** chỉ ghi lại là không có ACK. Việc nối lại phụ thuộc hoàn toàn vào sự kiện mất mạng của Wi-Fi.
+- **Sửa (DUT v1.2):** 3 gói liên tiếp không có ACK thì gọi `esp_wifi_disconnect()` để tự nối lại. Đã biên dịch được, **chưa đo**.
+- **Cách đếm số lần tắt U4:** lúc U4 bị giữ EN, chân GW_RX thả nổi nên U1 ghi được nhiễu. `t_rc_s` của script tính cả các lần mất kết nối do mở cổng COM, nên nhiều hơn số lần giữ nút.
+
+### 39. Dự kiến của T2, T3, T4 thấp hơn số đo (29/12)
+- **Dự kiến:** 140, 40, 60 mJ. **Đo được:** 150,0, 46,7, 65,4 mJ.
+- **Một phần lý do:** DTIM 10 đo được 2,1 lần thức mỗi giây thay vì 1. Chưa tìm được vì sao có lần thức thêm.
+
 ## 3. Giới hạn cần nói rõ trong báo cáo
 
 - Hai lượt 30 phút ngày 26/12 (`20261226_021235_C0`, `20261226_030601_C2`) đo **hở tải**. Chỉ dùng cho bài về lấy mẫu, mạng và đồng bộ, **không dùng cho năng lượng**.
-- Ba lượt chính ngày 29/12 là ba lượt đầu tiên có dòng thật của U3. Mỗi cấu hình mới có một lượt.
+- Ba lượt chính ngày 29/12 là ba lượt đầu tiên có dòng thật của U3. C0 và C1 mới có một lượt. C2 có hai lượt, lệch 5,2 %.
 - Độ đúng của dòng dựa vào hiệu chuẩn D1 đến D5. Mức 87 mA cũng được dùng để tính k, nên không phải kiểm chứng độc lập. D6, D7 kiểm chứng phần lấy mẫu và cộng dồn năng lượng, nhưng V và R vẫn đo bằng cùng đồng hồ.
-- Firmware gom tin (DUT v1.1) và Gateway v1.1 đã biên dịch được, chưa chạy trên kit.
+- T2, T3, T4 mỗi cách mới đo một lượt. Mức giảm 10,9 % của T2 chỉ gấp khoảng hai lần độ lệch giữa hai lượt C2.
+- Firmware DUT v1.2 (tự nối lại) đã biên dịch được, chưa chạy trên kit.
 - Mã nguồn sửa ngày 29/12 nằm ở nhánh `feature/tuan17-toi-uu`.
-- Báo cáo ghi các lỗi này ở Tuần 16 (Bảng 16.10) và Tuần 17 (Bảng 17.9, mục V và VI).
+- Báo cáo ghi các lỗi này ở Tuần 16 (Bảng 16.10) và Tuần 17 (Bảng 17.9, các mục V đến IX).
 
 ## 4. Mẫu ghi lỗi mới
 
