@@ -69,6 +69,8 @@ python phan_tich_nang_luong.py --run data/<run_id>
 ## Trạng thái
 
 - [x] Thiết kế phần cứng phương án kit (30/11, cập nhật 03/12)
-- [ ] Firmware DUT, logger, Gateway
+- [x] Firmware DUT, logger, Gateway v1.0
+- [ ] Firmware gom tin v1.1 (DUT, Gateway): đã biên dịch, chưa chạy trên kit
 - [ ] Lắp mạch, hiệu chuẩn, tải xung (G1, G2)
-- [ ] Đo 3 cấu hình × 3 lượt (G5)
+- [x] Đo C0, C1, C2, mỗi cấu hình một lượt 30 phút (29/12)
+- [ ] Đo có gom tin và DTIM 10

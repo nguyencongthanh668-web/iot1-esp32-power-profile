@@ -1,4 +1,4 @@
-# Kết quả đo, xếp theo ngày đo (Tuần 16: 21/12 đến 28/12/2026)
+# Kết quả đo, xếp theo ngày đo (Tuần 16 và 17, từ 24/12/2026)
 
 | Thư mục | Đo gì |
 |---|---|
@@ -6,10 +6,25 @@
 | `25-12` | Phím 2 trước và sau khi có R7 3,3 kΩ; phím 3 và 4 |
 | `26-12` | C2 (cấu hình 0x4325), B6, F1, G3, C6/C7, hai lượt 30 phút C0 và C2 |
 | `27-12_kiem_thu_PC` | Ảnh chạy lại các ca I1 đến I7 và ca 60 giây trên PC, dữ liệu giả lập |
+| `28-12` | Phím 1 đến 9, b, 0 của `test_khong_dung`; hiệu chuẩn và các lượt thử trong `hieu_chuan_va_thu` |
+| `29-12` | Dòng nền H1, ba lượt chính 30 phút C0, C1, C2, các lượt D6/D7 không đạt; `kiem_thu_PC` là ảnh kiểm thử script đã sửa |
 
 Bốn số đầu trong tên file là ngày đo, ví dụ `2512` là ngày 25/12.
 
-- Các lượt đo trên mạch đều **hở tải**, không dùng để tính năng lượng.
+- Các lượt đo từ 24/12 đến 26/12 đều **hở tải**, không dùng để tính năng lượng.
 - File `phim2_co_3k3_2512_233522` là lượt **cắm sai** điện trở, giữ lại làm minh chứng.
 - Các lần đo sai và cách sửa: `docs/NHAT_KY_LOI_VA_SUA.md`.
 - Log thô `logger.csv`, `gateway.csv` của các lượt `20261226_...` nằm trên máy đo, chưa đưa lên đây.
+
+## Ba lượt chính ngày 29/12
+
+| Cấu hình | Thư mục | Dòng (mA) | Năng lượng (J) | mJ mỗi bản tin | Nhận |
+|---|---|---|---|---|---|
+| C0 | `20261229_095936_C0` | 98,41 | 578,5 | 1611 | 359/359 |
+| C1 | `20261229_121254_C1` | 28,65 | 168,4 | 469 | 359/359 |
+| C2 | `20261229_112727_C2` | 9,79 | 57,46 | 160 | 359/359 |
+
+- Mỗi cấu hình mới có một lượt.
+- Log thô của ba lượt này nén trong `logger.zip`. Giải nén ra `logger.csv` ngay trong thư mục đó trước khi chạy script.
+- `summary.json` là kết quả của script đã sửa, `summary_truoc_29-12.json` là kết quả của script cũ.
+- Các lượt hỏng vẫn giữ lại, lý do nằm trong `docs/NHAT_KY_LOI_VA_SUA.md`.

@@ -1,6 +1,6 @@
 # Nhật ký các lần đo sai và cách sửa, đề tài IoT-1
 
-Dùng khi viết báo cáo. **Mọi lần đo sai, đo hỏng, đoán sai và lần sửa đều phải có trong báo cáo**, không chỉ kết quả cuối. Cập nhật lần cuối: 27/12/2026.
+Dùng khi viết báo cáo. **Mọi lần đo sai, đo hỏng, đoán sai và lần sửa đều phải có trong báo cáo**, không chỉ kết quả cuối. Cập nhật lần cuối: 29/12/2026, theo sổ kết quả và log trong `ketqua 29-12`.
 
 Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa, chờ đo** = đã sửa nhưng chưa thử trên mạch thật. **Chưa sửa** = vẫn còn.
 
@@ -8,7 +8,7 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 
 | # | Ngày | Bài | Sai thế nào | Trạng thái |
 |---|---|---|---|---|
-| 1 | 22/12 | I5 | Script không phát hiện 225 mẫu mất khi số thứ tự vẫn liền | Chưa sửa trong `quality()`; `tan-so` phát hiện được |
+| 1 | 22/12 | I5 | Script không phát hiện 225 mẫu mất khi số thứ tự vẫn liền | Đã xác nhận 29/12, xem mục 27 |
 | 2 | 24/12 | (lắp mạch) | INA226 mất kết nối vì dây cắm khác phía rãnh breadboard | Đã xác nhận |
 | 3 | 24/12 | (build) | Hướng dẫn thiếu lệnh tải `firmware/components`, build báo lỗi | Đã xác nhận |
 | 4 | 24/12 | E3 | Lần 1 đếm nút ra 18 thay vì 20 | Lần 2 đúng 20; nguyên nhân lần 1 chưa rõ |
@@ -16,12 +16,29 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 | 6 | 24–25/12 | C1, C4 | Xung ALERT thừa, độ rung lớn | Đã xác nhận |
 | 7 | 25/12 | C1 | Lượt thử điện trở đầu tiên không có tác dụng vì cắm sai | Đã xác nhận |
 | 8 | 26/12 | C2, G3 | Cổng chạy 115200 thay vì 921600, log trống | Đã xác nhận |
-| 9 | 26/12 | B6 | Logger đứng hẳn sau khi rút SDA | Đã sửa, chờ đo |
+| 9 | 26/12 | B6 | Logger đứng hẳn sau khi rút SDA | Đã xác nhận 28/12 |
 | 10 | 26/12 | F1 | Không thấy xung S0, S1 nào | Đã xác nhận |
-| 11 | 26/12 | C6, C7 | Lần 1 thiếu 16 mẫu | Lần 2 đạt; bộ đệm USB đã tăng, chờ đo |
-| 12 | 26/12 | H2 | Script ra sai số 212 s | Đã sửa, chờ chạy trên log thật |
-| 13 | 26/12 | G1, G2 | Đếm 357 thay vì 359 gói | Đã sửa, chờ chạy trên log thật |
-| 14 | 26/12 | H2, C3 | Đồng hồ U3 kém đều khi chạy C2 | Chưa sửa, là giới hạn |
+| 11 | 26/12 | C6, C7 | Lần 1 thiếu 16 mẫu | Lần 2 đạt. Ba lượt 29/12 vẫn mất vài mẫu, xem mục 30 |
+| 12 | 26/12 | H2 | Script ra sai số 212 s | Đã xác nhận 28/12 |
+| 13 | 26/12 | G1, G2 | Đếm 357 thay vì 359 gói | Đã xác nhận 28/12 |
+| 14 | 26/12 | H2, C3 | Đồng hồ U3 kém đều khi chạy C2 | Đã xác nhận 29/12, xem mục 28 |
+| 15 | 28/12 | E1, E2 | Lượt 33 Ω đầu tiên chỉ có khoảng 6 mA, nhiễu 8 mA | Lần 2 được 97 mA |
+| 16 | 28/12 | A2, A3 | Tiếp xúc dây nguồn kém, IN+ đến IN− chênh 53 mV | Chỉnh dây còn 9,8 mV |
+| 17 | 28/12 | D1 | Mạch bị chập lúc đo, dòng khoảng 462 mA | Lượt sau đạt |
+| 18 | 28/12 | D3 và các bài trước đó | Chân âm tụ C1 bị hở | Đã xác nhận 28/12, σ giảm từ 0,1741 xuống 0,0212 mA |
+| 19 | 28/12 | D2, D3 | INA226 đọc cao hơn dòng thật 13 đến 14 % | Đã xác nhận 28/12: k = 1,157, đã hiệu chuẩn |
+| 20 | 28/12 | A1, E1 | Đường 3,3 V lên khoảng 5 V | Đã xác nhận |
+| 21 | 28/12 | A2 | Hao áp trên dây GND và dây nguồn | Đã xác nhận |
+| 22 | 28/12 | D3, D4 | Thang mA của đồng hồ không dẫn | Đã tránh, đồng hồ chưa sửa |
+| 23 | 28/12 | Phím b | Dự đoán sai về "chỉ timer" | Ghi theo số đo |
+| 24 | 28/12 | Phím 0 | Lần đầu đếm được 0 | Lần 2 đếm 10 |
+| 25 | 29/12 | H1 | Ba lượt nền hỏng | Đã xác nhận |
+| 26 | 29/12 | C0 | U3 tự khởi động lại mỗi 0,44 s | Đã hết, nguyên nhân chưa xác nhận |
+| 27 | 22/12, 29/12 | I5 | Script không thấy mẫu mất | Đã xác nhận 29/12 |
+| 28 | 26–29/12 | H2 | Đồng bộ kém ở C2 | Đã xác nhận 29/12 |
+| 29 | 29/12 | D6, D7 | MOSFET không dẫn | Chưa sửa |
+| 30 | 29/12 | C0, C1, C2 | Mất 8, 10, 33 mẫu trên USB | Còn tồn tại, không đáng kể |
+| 31 | 29/12 | C0 | Năng lượng có thể cao hơn thật khoảng 3 % | Còn tồn tại, ghi là giới hạn |
 
 ## 2. Chi tiết từng lỗi
 
@@ -80,7 +97,7 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 - **Kết quả sai:** lượt `20261226_001857` ngừng ra mẫu ở giây 32,1, không tự phục hồi trong hơn 85 s; `drop` chỉ bằng 1.
 - **Nguyên nhân (đọc từ code):** đọc lỗi nên cờ ALERT không được xóa, không có cạnh mới, task lấy mẫu chờ mãi.
 - **Sửa:** chờ tối đa 20 ms; quá hạn thì cấu hình lại INA226, xóa cờ, tăng `drop`. Đã build được.
-- **Chờ đo lại.** Kết quả đo lại: ____________
+- **Đo lại 28/12** (`20261228_014049`): đạt. SDA hở khoảng 9,45 s, mất 8422 mẫu trong lúc hở, sau đó Logger tự ghi tiếp 8913 mẫu mỗi 10 s. `drop` = 450, khớp với một lần thử lại mỗi khoảng 21 ms.
 
 ### 10. F1: không thấy xung marker (26/12)
 - **Kết quả sai:** lượt `20261226_004712` và lần xem trực tiếp cùng ngày đều có 0 cạnh S0, S1.
@@ -98,12 +115,12 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 - **Nguyên nhân:** lúc U3 khởi động có khoảng 0,6 s xung nhiễu trên S0, script ghép nhầm các xung này với lần gửi thật.
 - **Hậu quả nếu không sửa:** cửa sổ 30 phút bị đặt sai chỗ, năng lượng tính sai.
 - **Sửa:** script tự tìm và bỏ các xung nhiễu ở đầu. Kiểm thử trên dữ liệu giả lập đạt.
-- **Số nhóm tính tay sau khi bỏ nhiễu:** C0 là 36 µs. Kết quả script mới trên log thật: ____________
+- **Số nhóm tính tay sau khi bỏ nhiễu:** C0 là 36 µs. Kết quả script mới trên log thật (28/12): C0 35,6 µs, C2 12 054 µs.
 
 ### 13. G1, G2: đếm thiếu 2 gói (26/12)
 - **Kết quả sai:** script báo 357 gói và `khop = false`, trong khi U4 đếm 359.
 - **Nguyên nhân:** mất 2 dòng (seq 254, 255) trên USB, không phải mất gói Wi-Fi.
-- **Sửa:** gói nào U3 đã nhận ACK thì được tính là U4 đã nhận. Kết quả script mới trên log thật: ____________
+- **Sửa:** gói nào U3 đã nhận ACK thì được tính là U4 đã nhận. Kết quả script mới trên log thật (28/12): 359 và 359, `khop = true`, cho cả C0 và C2.
 
 ### 14. H2, C3: đồng hồ U3 kém đều ở C2 (26/12)
 
@@ -114,15 +131,113 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 
 - **Nguyên nhân:** theo tài liệu ESP-IDF, khi light-sleep `esp_timer` được tính tiếp bằng bộ đếm RTC, kém chính xác hơn thạch anh chính. Nhóm chưa làm thí nghiệm riêng để kiểm chứng.
 - **Ảnh hưởng tới năng lượng:** rất nhỏ. Các pha chia theo dây S0, S1 do U1 ghi, đồng bộ chỉ dùng tìm hai đầu cửa sổ 30 phút.
-- **Xử lý:** ghi là giới hạn của phép đo.
+- **Xử lý:** lúc đó ghi H2 là Không đạt vì lượt C2 vượt 1 chu kỳ mẫu. Đã sửa ngày 29/12, xem mục 28.
+
+### 15. E1, E2: tải 33 Ω chưa có điện (28/12)
+- **Kết quả sai:** `phim34_33ohm_2812_011441.txt` ra khoảng 5,9 mA, σ = 8 mA ở chu kỳ 1122 µs. Tải 33 Ω phải ra khoảng 85 đến 100 mA.
+- **Nguyên nhân:** người đo ghi là tải chưa được cấp điện đúng.
+- **Đo lại:** `phim34_33ohm_lan2_2812_013137.txt` ra 97,1 mA, σ = 0,139 mA. Mức nhanh nhất còn đủ mẫu vẫn là 588 µs. Dòng 588 µs trong log bị hỏng ký tự ở đầu.
+
+### 16. A2, A3: tiếp xúc dây nguồn kém (28/12)
+- **Kết quả sai:** IN+ = 3,132 V, IN− = 3,079 V, chênh 53 mV.
+- **Sửa:** ấn chặt và chỉnh dây. Đo lại IN+ = 3,19 V, chênh 9,8 mV. Sau 5 phút IN+ = 3,178 V, trôi 0,38 %.
+
+### 17. D1: mạch bị chập (28/12)
+- **Kết quả sai:** lượt `20261228_015457` có dòng khoảng 462 mA khi đáng ra hở tải.
+- **Đo lại:** `20261228_020801` ra 0,0061 mA, đạt. Sổ chưa ghi chỗ bị chập.
+
+### 18. Chân âm tụ C1 bị hở (28/12)
+- **Kết quả sai:** hai lượt D3 `20261228_021711` và `20261228_023126` có σ = 0,10 đến 0,12 mA, điện áp chỉ 3,19 V.
+- **Nguyên nhân:** đo từ chân âm C1 xuống GND ra 39 MΩ, tức là hở mạch.
+- **Sửa:** nối lại C1. Lượt `20261228_024814` có σ = 0,021 mA, điện áp 3,266 V.
+- **Ảnh hưởng:** A1, A2, A3, D2, E1, E2 đo lúc C1 còn hở, cần đo lại nhanh.
+
+### 19. D2, D3: INA226 đọc cao hơn 13 đến 14 % (28/12)
+
+| Tải | Dòng thật (V ÷ R) | INA226 | Tỷ số sau khi trừ điểm 0 |
+|---|---|---|---|
+| 3,3 kΩ | 0,991 mA | 1,1257 mA | 1,130 |
+| 330 Ω | 9,921 mA | 11,3078 mA | 1,139 |
+
+- **Nhận xét:** sai theo tỷ lệ gần như cố định, k tạm tính 1,140. Ở 97 mA, đồng hồ đo giữa IN+ và IN− được 9,8 mV, INA226 đọc tương đương 9,71 mV. Vì vậy INA226 đọc điện áp đúng, nghi điện trở shunt thật khoảng 0,114 Ω.
+- **Đã xác nhận** ngày 28/12 bằng D4, xem mục 22.
+
+### 20. A1, E1: đường 3,3 V lên khoảng 5 V (28/12)
+- **Kết quả sai:** đo được 4,94 đến 5,16 V tại IN+. Bỏ lượt `phim34_33ohm_C1ok_2812_163951`.
+- **Nguyên nhân:** đầu dây nguồn trên HW-131 cắm nghiêng, sát chân 5V.
+- **Sửa:** cắm lại vào chân 3.3V. Đo lại 3,293 V. Từ đó phải đo điện áp trước khi nối U3.
+
+### 21. A2: hao áp trên dây (28/12)
+- **Kết quả sai:** dây GND của INA226 có điện trở 8,8 Ω; IN+ có tải chỉ 3,167 V.
+- **Sửa:** cắm thêm một dây GND (còn 0,6 Ω) và một dây nguồn song song (IN+ lên 3,217 V).
+
+### 22. D3, D4: đồng hồ thang mA không dẫn (28/12)
+- **Kết quả sai:** mắc nối tiếp thì dòng bằng 0, lượt `20261228_174314`.
+- **Nguyên nhân:** nghi đứt cầu chì đường mA, chưa mở ra kiểm tra.
+- **Tránh:** tính dòng bằng điện áp trên điện trở chia điện trở. D2, D3, D4 lệch 1,46 %, 0,57 %, 0,01 %. k = 1,15686, tức shunt thật khoảng 0,116 Ω (xác nhận nghi ngờ ở mục 19).
+
+### 23. Phím b: dự đoán sai về "chỉ timer" (28/12)
+- **Dự đoán:** gần như không mất mẫu, đọc trùng khoảng 2 %.
+- **Đo được:** mất 3,5 đến 3,7 %, trùng khoảng 200 lần trong 4 giây.
+- **Giải thích (chưa làm thí nghiệm riêng):** mẫu mới tới giữa lệnh đọc 0x01 và 0x06, lệnh 0x06 xóa luôn cờ của mẫu chưa kịp lấy.
+
+### 24. Phím 0: lần đầu đếm được 0 (28/12)
+- **Kết quả sai:** `khong_dung_nut_2812_161628` đếm 0 ở cả hai cách. Sổ không ghi lý do.
+- **Đo lại:** `khong_dung_nut_2812_162237` đếm 10 và 10. Nút không rung nên bài này không chứng minh được tác dụng của chống rung.
+
+### 25. H1: ba lượt nền hỏng (29/12)
+- `20261229_084226`: không có dữ liệu, không mở được cổng COM.
+- `20261229_094455`: ra 103 mA thay vì khoảng 6 mA, vì chưa cắm 1 kΩ từ EN xuống GND nên U3 vẫn chạy.
+- `20261229_111708`: không có số đo dòng, vì số cổng COM đổi sau khi cắm lại, ghi nhầm cổng của U4.
+- **Sửa:** chạy `do_iot1.py tim` trước mỗi lượt, nhìn IN+ và dòng nền trước khi chạy lượt chính.
+
+### 26. C0: U3 tự khởi động lại mỗi 0,44 s (29/12)
+- **Kết quả sai:** `20261229_091619_C0` và `20261229_095446_C0`, Gateway nhận 0 bản tin, S0 và S1 đầy xung nhiễu.
+- **Nguyên nhân:** nghi sụt áp lúc bật Wi-Fi, **chưa xác nhận**. Cả hai lượt đều bật U3 bằng cách rút 1 kΩ khỏi EN khi đang có điện.
+- **Sửa:** tắt HW-131, rút 1 kΩ, chạy lệnh ghi, rồi mới bật HW-131. Ba lượt sau đều nhận 359/359.
+
+### 27. I5: script không thấy mẫu mất (22/12, sửa 29/12)
+- **Kết quả sai:** bỏ 225 mẫu và đánh lại số thứ tự thì `quality()` báo mất 0, `ok = True`.
+- **Code cũ (`iot1lib.py`):**
+  ```python
+  missing = int(np.sum(d_idx[d_idx > 1] - 1))
+  q["ok"] = bool(missing == 0 and q["khoang_mau_max_us"] <= max_gap_us and q["drop_logger"] == 0
+                 and np.all(d_t > 0))
+  ```
+- **Sai ở chỗ:** chỉ nhìn số thứ tự và ngưỡng 10 ms. Khoảng cách ở chỗ mất chỉ 2,253 ms nên không bị báo.
+- **Sửa:** thêm hàm `mat_theo_thoi_gian`, chia từng khoảng cho chu kỳ mẫu, và thêm điều kiện `mat_dt == 0`. Báo đúng 225.
+
+### 28. H2: đồng bộ kém ở C2 (26/12 và 29/12, sửa 29/12)
+- **Kết quả sai:** sai số lớn nhất 12 054 µs (lượt 26/12) và 4234 µs (lượt 29/12), yêu cầu dưới 1122 µs.
+- **Code cũ (`fit_sync`):**
+  ```python
+  a, b = np.polyfit(x[fit], y[fit], 1)
+  res = y[chk] - (a * x[chk] + b)
+  ```
+- **Sai ở chỗ:** một đường thẳng cho cả 30 phút, trong khi đồng hồ U3 chạy không đều lúc ngủ.
+- **Sửa:** nội suy theo từng đoạn giữa hai cạnh S0 (`noi_suy_dong_ho`). Khớp bằng cạnh chẵn, kiểm tra trên cạnh lẻ. Còn 490 µs và 498 µs, đạt. Năng lượng không đổi.
+
+### 29. D6, D7: MOSFET không dẫn (29/12)
+- **Kết quả sai:** `20261229_125907`, `130236`, `132559`: dòng gần 0, lệch 99,5 % và 95,3 %.
+- **Nguyên nhân:** chân 1 và 3 bị hở, chân 2 và 3 đấu ngược; sửa xong vẫn không dẫn vì mối hàn chân 2 (S) bị hở.
+- **Tình trạng:** chưa sửa. Chưa có phép kiểm chứng năng lượng độc lập.
+
+### 30. Ba lượt chính mất vài mẫu trên USB (29/12)
+- C0 mất 8, C1 mất 10, C2 mất 33 mẫu; C1 và C2 có dòng bị ghi lặp. Logger báo `drop = 0`.
+- **Xử lý:** giữ kết quả, ghi chú. Nhiều nhất 0,002 % số mẫu.
+
+### 31. Năng lượng C0 có thể cao hơn thật khoảng 3 % (29/12)
+- **Nguyên nhân:** V0 đo lúc U3 tắt (3,276 V), khi U3 chạy IN+ chỉ còn 3,18 V.
+- **Xử lý:** chưa sửa số chính thức, ghi là giới hạn. Tính thử với hao áp trên dây: 560 đến 562 J thay vì 578,5 J.
 
 ## 3. Giới hạn cần nói rõ trong báo cáo
 
 - Hai lượt 30 phút ngày 26/12 (`20261226_021235_C0`, `20261226_030601_C2`) đo **hở tải**. Chỉ dùng cho bài về lấy mẫu, mạng và đồng bộ, **không dùng cho năng lượng**.
-- E1, E2 mới đo hở tải, một lần.
-- C3 mới so với U3, chưa so với đồng hồ máy tính.
-- Mã nguồn sửa ngày 26/12 nằm ở nhánh `feature/tuan16-ket-qua-do`, chưa chạy lại trên mạch thật.
-- Báo cáo ghi các lỗi này ở Tuần 16, Bảng 16.7.
+- Ba lượt chính ngày 29/12 là ba lượt đầu tiên có dòng thật của U3. Mỗi cấu hình mới có một lượt.
+- Độ đúng của dòng dựa vào hiệu chuẩn D1 đến D5. Mức 87 mA cũng được dùng để tính k, nên không phải kiểm chứng độc lập.
+- Firmware gom tin (DUT v1.1) và Gateway v1.1 đã biên dịch được, chưa chạy trên kit.
+- Mã nguồn sửa ngày 29/12 nằm ở nhánh `feature/tuan17-toi-uu`.
+- Báo cáo ghi các lỗi này ở Tuần 16 (Bảng 16.10) và Tuần 17 (Bảng 17.8, mục V).
 
 ## 4. Mẫu ghi lỗi mới
 
