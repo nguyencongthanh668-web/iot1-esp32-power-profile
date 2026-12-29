@@ -1,0 +1,25 @@
+{
+  "run_id": "20261229_141443",
+  "cau_hinh": "",
+  "chat_luong": {
+    "n": 107006,
+    "thieu_mau": 0,
+    "mat_theo_dt": 0,
+    "mat_an": 0,
+    "khoang_mau_tb_us": 1122.1056959955142,
+    "khoang_mau_max_us": 1148,
+    "drop_logger": 0,
+    "ok": true
+  },
+  "tai_xung": {
+    "E_INA_J": 3.3116945815461327,
+    "E_ref_J": 3.211471030336767,
+    "T_s": 120.07092,
+    "sai_lech_pct": 3.1207988570538676,
+    "dat_5pct": true,
+    "luot_nen": "20261229_142213",
+    "I_nen_mA": 0.0356768357751555,
+    "E_INA_chua_tru_nen_J": 3.32522372325717,
+    "sai_lech_chua_tru_nen_pct": 3.542074390391577
+  }
+}
