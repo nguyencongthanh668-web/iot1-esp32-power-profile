@@ -41,7 +41,8 @@ def analyze(folder, tai_xung=False, plot=True):
     s0_up, n_bo = L.ghep_canh(tx_dut, s0_up)
     sync = L.fit_sync(tx_dut, s0_up)
     sync["canh_nhieu_bo_dau"] = n_bo
-    to_log = lambda td: sync["a"] * td + sync["b"]
+    n_cap = sync["n_cap"]
+    to_log = lambda td: float(L.noi_suy_dong_ho(tx_dut[:n_cap], s0_up[:n_cap], td))
     run_start = [e["t_us"] for e in gw["log"] if L.EV[e["event"]] == "RUN_START"]
     run_end = [e["t_us"] for e in gw["log"] if L.EV[e["event"]] == "RUN_END"]
     t0 = to_log(run_start[-1]) if run_start else float(s0_up[0])

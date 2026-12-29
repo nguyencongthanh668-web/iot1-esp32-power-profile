@@ -38,6 +38,18 @@ class TestDongBo(unittest.TestCase):
         self.assertLess(r["phan_du_max_us"], 1.0)
 
 
+    def test_dong_ho_chay_khong_deu(self):
+        """H2: dong ho DUT troi khong deu nhu khi light-sleep. Mot duong thang lech qua 1 chu ky mau."""
+        td = np.arange(0, 1800e6, 5e6)
+        tl = 0.9993 * td + 12345 + 8000 * np.sin(2 * np.pi * td / 900e6)
+        r = L.fit_sync(td, tl)
+        self.assertGreater(r["tuyen_tinh_max_us"], 1122)
+        self.assertLess(r["phan_du_max_us"], 1122)
+        ngoai = L.noi_suy_dong_ho(td, 1.0001 * td + 12345, [-5e6, td[-1] + 5e6])
+        self.assertAlmostEqual(ngoai[0], 1.0001 * -5e6 + 12345, delta=1)
+        self.assertAlmostEqual(ngoai[1], 1.0001 * (td[-1] + 5e6) + 12345, delta=1)
+
+
 class TestLuotGiaLap(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -82,6 +94,31 @@ class TestLuotGiaLap(unittest.TestCase):
         res = analyze(self.d, plot=False)
         self.assertFalse(res["chat_luong"]["ok"])
         self.assertGreater(res["chat_luong"]["thieu_mau"], 0)
+
+    def test_mat_mau_an(self):
+        """I5: mat 225 mau nhung sample_index van lien; ca hai cong cu phai dem dung 225."""
+        import contextlib, io
+        import bai_test_pc
+        gia_lap.make(self.d, minutes=2)
+        p = os.path.join(self.d, "logger.csv")
+        with open(p) as f: dong = f.read().split("\n")
+        s = [i for i, x in enumerate(dong) if x.startswith("S,")]
+        bo = {s[k] for k in range(100, 100 + 225 * 400, 400)}      # 225 mau roi rac
+        self.assertEqual(len(bo), 225)
+        ra, n = [], 0
+        for i, x in enumerate(dong):
+            if i in bo: continue
+            if x.startswith("S,"):
+                q = x.split(","); q[1] = str(n); n += 1; x = ",".join(q)
+            ra.append(x)
+        with open(p, "w") as f: f.write("\n".join(ra))
+        q = analyze(self.d, plot=False)["chat_luong"]
+        self.assertEqual(q["thieu_mau"], 0)
+        self.assertEqual((q["mat_theo_dt"], q["mat_an"]), (225, 225))
+        self.assertFalse(q["ok"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = bai_test_pc.tan_so(p, ve=False)
+        self.assertEqual(r["mat_an"], 225)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """
-iot1lib.py - thu vien phan tich dung chung cho pc_tools v1.0 (IoT-1, Nhom 3)
+iot1lib.py - thu vien phan tich dung chung cho pc_tools v1.0 (IoT-1, Nhom 5)
 
 Doc log cua logger (S/E), Gateway (G/L) va meta.json; doi raw INA226 ra dong dien;
 dong bo dong ho DUT -> logger; tich phan nang luong theo pha; tinh cac chi so cua de bai.
@@ -98,6 +98,21 @@ def power_w(i_total, i_esp, meta):
 
 
 # ---------------------------------------------------------------- chat luong du lieu
+T_DANH_DINH_US = {"0x4125": 1100.0, "0x4325": 4400.0}
+
+
+def mat_theo_thoi_gian(t_us, cfg="0x4125"):
+    """So mau mat tinh theo khoang thoi gian, thay ca khi sample_index van lien (bai I5)."""
+    dt = np.diff(np.asarray(t_us)).astype(float)
+    dt = dt[dt > 0]
+    if len(dt) == 0:
+        return 0
+    T_dd = T_DANH_DINH_US.get(cfg, 1100.0)
+    med = float(np.median(dt))
+    T = med if abs(med / T_dd - 1) <= 0.15 else T_dd      # trung vi lech xa danh dinh: khong tin
+    return int(np.sum(np.maximum(np.rint(dt / T), 1) - 1))
+
+
 def quality(log, max_gap_us=10_000):
     idx, t = log["idx"], log["t_us"]
     if len(t) < 2:
@@ -105,9 +120,11 @@ def quality(log, max_gap_us=10_000):
     d_idx = np.diff(idx)
     d_t = np.diff(t)
     missing = int(np.sum(d_idx[d_idx > 1] - 1))
-    q = {"n": int(len(t)), "thieu_mau": missing, "khoang_mau_tb_us": float(np.mean(d_t)),
+    mat_dt = mat_theo_thoi_gian(t, log["hdr"].get("cfg", "0x4125"))
+    q = {"n": int(len(t)), "thieu_mau": missing, "mat_theo_dt": mat_dt, "mat_an": max(mat_dt - missing, 0),
+         "khoang_mau_tb_us": float(np.mean(d_t)),
          "khoang_mau_max_us": int(np.max(d_t)), "drop_logger": int(log["end"].get("drop", 0) or 0)}
-    q["ok"] = bool(missing == 0 and q["khoang_mau_max_us"] <= max_gap_us and q["drop_logger"] == 0
+    q["ok"] = bool(missing == 0 and mat_dt == 0 and q["khoang_mau_max_us"] <= max_gap_us and q["drop_logger"] == 0
                    and np.all(d_t > 0))
     return q
 
@@ -118,17 +135,33 @@ def edge_times(log, pin, level=None):
     return np.array([t for t, lv in e if level is None or lv == level], dtype=np.int64)
 
 
+def noi_suy_dong_ho(t_dut, t_log, q, m=12):
+    """Doi gio DUT -> logger theo tung doan giua hai canh S0 lien tiep.
+    Ngoai khoang co canh thi keo dai theo do doc cua m khoang gan nhat."""
+    x = np.asarray(t_dut, dtype=float); y = np.asarray(t_log, dtype=float); q = np.asarray(q, dtype=float)
+    m = min(m, len(x) - 1)
+    a0 = (y[m] - y[0]) / (x[m] - x[0]); a1 = (y[-1] - y[-1 - m]) / (x[-1] - x[-1 - m])
+    r = np.interp(q, x, y)
+    r = np.where(q < x[0], y[0] + a0 * (q - x[0]), r)
+    return np.where(q > x[-1], y[-1] + a1 * (q - x[-1]), r)
+
+
 def fit_sync(t_dut, t_log):
-    """Hoi quy t_log = a * t_dut + b. Khop tren cap chan, kiem tra phan du tren cap le."""
+    """Dong bo dong ho DUT -> logger. Khop tren cap chan, kiem tra phan du tren cap le.
+    phan_du_max_us, phan_du_rms_us: cach dang dung, noi suy theo tung doan.
+    tuyen_tinh_*: mot duong thang t_log = a * t_dut + b cho ca luot (cach cu, giu de so sanh).
+    Khi DUT light-sleep (C2), dong ho cua no chay khong deu nen mot duong thang khong du."""
     n = min(len(t_dut), len(t_log))
     if n < 4:
         raise ValueError("can it nhat 4 cap canh de dong bo")
     x = np.asarray(t_dut[:n], dtype=float); y = np.asarray(t_log[:n], dtype=float)
     fit, chk = slice(0, n, 2), slice(1, n, 2)
     a, b = np.polyfit(x[fit], y[fit], 1)
-    res = y[chk] - (a * x[chk] + b)
-    return {"a": float(a), "b": float(b), "n_cap": int(n),
-            "phan_du_max_us": float(np.max(np.abs(res))), "phan_du_rms_us": float(np.sqrt(np.mean(res ** 2)))}
+    tt = y[chk] - (a * x[chk] + b)
+    res = y[chk] - noi_suy_dong_ho(x[fit], y[fit], x[chk])
+    return {"a": float(a), "b": float(b), "n_cap": int(n), "cach": "noi_suy_tung_doan",
+            "phan_du_max_us": float(np.max(np.abs(res))), "phan_du_rms_us": float(np.sqrt(np.mean(res ** 2))),
+            "tuyen_tinh_max_us": float(np.max(np.abs(tt))), "tuyen_tinh_rms_us": float(np.sqrt(np.mean(tt ** 2)))}
 
 
 def ghep_canh(t_dut, t_canh):
