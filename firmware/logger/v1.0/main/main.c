@@ -24,6 +24,7 @@
 #include "driver/uart.h"
 #include "driver/ledc.h"
 #include "esp_timer.h"
+#include "esp_attr.h"
 
 #define FW_VER "logger_v1.0"
 #define PIN_SDA 21
@@ -62,7 +63,7 @@ static esp_err_t ina_write(uint8_t reg, uint16_t v)
 }
 static void out(const char *s, int len) { uart_write_bytes(UART_NUM_0, s, len); }
 
-static void alert_isr(void *arg)
+static void IRAM_ATTR alert_isr(void *arg)
 {
     g_alert_t = esp_timer_get_time();
     g_alert_cnt++;
@@ -71,7 +72,7 @@ static void alert_isr(void *arg)
     if (hp) portYIELD_FROM_ISR();
 }
 
-static void edge_isr(void *arg)
+static void IRAM_ATTR edge_isr(void *arg)
 {
     if (!g_running) return;
     ev_t e = { .type = EV_EDGE, .pin = (uint8_t)(uint32_t)arg,

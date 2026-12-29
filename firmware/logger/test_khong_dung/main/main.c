@@ -13,6 +13,7 @@
  *  8  Tao xung 200 us bang vTaskDelay / vong lap cho / LEDC
  *  9  Hai loi cung cong mot bien: khong khoa / co khoa (critical section)
  *  0  Nut BOOT: khong chong rung / chong rung 30 ms (nhan 10 lan trong 15 s)
+ *  b  Bon cach lay mau: chi delay / chi timer / chi ngat / ngat va timer
  *  a  Chay lan luot 1 den 9
  */
 #include <stdio.h>
@@ -353,7 +354,70 @@ static void bai0(void)
     printf("cach,so_lan_dem,dung_phai_la\nKHONG_DUNG_chong_rung (dem moi canh xuong),%lu,10\nCO_DUNG_chong_rung (30 ms),%d,10\n", (unsigned long)c_tho, hop_le);
 }
 
-static void menu(void) { printf("\n#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | a tat ca\n"); }
+/* ================= b. Chi delay / chi timer / chi ngat / ngat va timer =================
+ * Chan ALERT luon duoc ghi gio de lam chung, ke ca khi cach do khong dung ngat de doc.
+ * Doc 0x01 (gia tri) roi 0x06 (co CVRF, bit 3): co = 0 nghia la chua co mau moi, tuc la doc trung mau cu.
+ * Hai cach cuoi co gia lap mot lan loi I2C o mau thu 1500: bo qua lenh doc 0x06 nen ALERT khong duoc xoa. */
+enum { B_DELAY, B_TIMER, B_NGAT, B_CA_HAI };
+static volatile TaskHandle_t h_bt;
+static void b_timer_cb(void *a) { if (h_bt) xTaskNotifyGive(h_bt); }
+static int64_t doc_g_t(void) { int64_t x, y; do { x = g_t; y = g_t; } while (x != y); return x; }
+typedef struct { int doc, moi, trung, phuc_hoi; double tre, tre_max; int64_t cuoi, t_chay; } kb_t;
+static kb_t g_kb;
+static void task_b(void *arg)
+{
+    int kieu = (int)arg; uint16_t raw, me = 0; kb_t k = { 0 };
+    esp_timer_handle_t h = NULL;
+    bat_dau_ina(); g_t = 0; ina_read(0x06, &me);
+    h_mau = (kieu >= B_NGAT) ? xTaskGetCurrentTaskHandle() : NULL;
+    h_bt = (kieu == B_TIMER) ? xTaskGetCurrentTaskHandle() : NULL;
+    gpio_intr_enable(PIN_ALERT); ina_read(0x06, &me);
+    if (kieu == B_TIMER) {
+        esp_timer_create_args_t a = { .callback = b_timer_cb, .name = "b" };
+        ESP_ERROR_CHECK(esp_timer_create(&a, &h)); ESP_ERROR_CHECK(esp_timer_start_periodic(h, 1100));
+    }
+    int64_t bd = esp_timer_get_time(), het = bd + T_CHAY;
+    k.cuoi = bd;
+    while (esp_timer_get_time() < het) {
+        if (kieu == B_DELAY) esp_rom_delay_us(1000);
+        else {
+            TickType_t cho = (kieu == B_CA_HAI) ? pdMS_TO_TICKS(20) : pdMS_TO_TICKS((het - esp_timer_get_time()) / 1000 + 1);
+            if (!ulTaskNotifyTake(pdTRUE, cho)) {
+                if (kieu != B_CA_HAI) break;                          /* cho mai khong co canh nao nua */
+                k.phuc_hoi++; ina_write(0x00, 0x4125); ina_write(0x06, 0x0400); ina_read(0x06, &me); continue;
+            }
+        }
+        int64_t t = esp_timer_get_time(), ta = doc_g_t();
+        if (ina_read(0x01, &raw) != ESP_OK) continue;
+        k.doc++;
+        if (kieu >= B_NGAT && k.doc == 1500) { k.moi++; k.cuoi = t; continue; }   /* gia lap loi: khong doc 0x06 */
+        if (ina_read(0x06, &me) != ESP_OK) continue;
+        if (!(me & 8)) { k.trung++; continue; }
+        k.moi++; k.cuoi = t;
+        if (ta) { double d = t - ta; k.tre += d; if (d > k.tre_max) k.tre_max = d; }
+    }
+    if (h) { esp_timer_stop(h); esp_timer_delete(h); }
+    k.t_chay = esp_timer_get_time() - bd; k.cuoi = bd + k.t_chay - k.cuoi;
+    gpio_intr_disable(PIN_ALERT); h_mau = NULL; h_bt = NULL; g_kb = k;
+    xSemaphoreGive(s_xong); vTaskDelete(NULL);
+}
+static void bai_b(void)
+{
+    const char *ten[] = { "CHI_DELAY (cho 1000 us roi doc)", "CHI_TIMER (esp_timer 1100 us)",
+                          "CHI_NGAT (co 1 lan loi I2C)", "NGAT_VA_TIMER (co 1 lan loi I2C)" };
+    printf("#b lay mau 4 s, cau hinh 0x4125, mau that ra moi %.0f us\n"
+           "cach,so_lan_doc,mau_moi,doc_trung,mau_mat,mat_pct,tre_tu_ALERT_tb_us,tre_max_us,im_lang_cuoi_ms,lan_phuc_hoi\n", T_MAU);
+    for (int i = 0; i < 4; i++) {
+        xTaskCreatePinnedToCore(task_b, "b", 4096, (void *)i, 14, NULL, 1);
+        xSemaphoreTake(s_xong, portMAX_DELAY); vTaskDelay(2);
+        const kb_t *k = &g_kb;
+        double co = k->t_chay / T_MAU; int mat = (int)lround(co) - k->moi; if (mat < 0) mat = 0;
+        printf("%s,%d,%d,%d,%d,%.1f,%.0f,%.0f,%.0f,%d\n", ten[i], k->doc, k->moi, k->trung, mat, 100.0 * mat / co,
+               k->moi ? k->tre / k->moi : 0.0, k->tre_max, k->cuoi / 1000.0, k->phuc_hoi);
+    }
+}
+
+static void menu(void) { printf("\n#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9\n"); }
 static void main_task(void *arg)
 {
     h_main = xTaskGetCurrentTaskHandle();
@@ -370,6 +434,7 @@ static void main_task(void *arg)
         uint8_t c;
         if (uart_read_bytes(UART_NUM_0, &c, 1, pdMS_TO_TICKS(200)) != 1) continue;
         if (c == 'a') { for (int i = 1; i <= 9; i++) { printf("\n#BAT_DAU %d\n", i); bai[i](); printf("#XONG %d\n", i); } menu(); }
+        else if (c == 'b') { printf("\n#BAT_DAU b\n"); bai_b(); printf("#XONG b\n"); menu(); }
         else if (c >= '0' && c <= '9') { printf("\n#BAT_DAU %c\n", c); bai[c - '0'](); printf("#XONG %c\n", c); menu(); }
     }
 }
