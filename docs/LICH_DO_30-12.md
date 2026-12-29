@@ -2,13 +2,12 @@
 
 Lập ngày 29/12/2026. File này **thay cho** `LICH_DO_28-12_ban2.md`.
 
-Đang có **48 bài đạt, 0 không đạt, 7 chưa xong**. Lịch này chỉ gồm phần cần đo.
+Cập nhật 14:45 ngày 29/12: **D6, D7 đã đạt**, bỏ khỏi lịch. Đang có **50 bài đạt, 0 không đạt, 5 chưa xong**. Lịch này chỉ gồm phần cần đo.
 
 | Đo | Không đo |
 |---|---|
 | **T1 đến T4**: so sánh có gom tin và không gom tin | E4, E9, G5: không bắt buộc |
 | **G4**: thời gian kết nối lại | H4 (lặp 3 lượt): lấy T1 làm lượt lặp thứ hai của C2, không đo thêm |
-| **D6, D7**: kiểm chứng năng lượng bằng tải xung | |
 
 ## 1. Có cần đồng hồ vạn năng không?
 
@@ -19,7 +18,6 @@ Lập ngày 29/12/2026. File này **thay cho** `LICH_DO_28-12_ban2.md`.
 | Kiểm tra trước khi đo | **Có** | Đường 3,3 V trước khi nối U3 (ngày 28/12 từng lên 5 V), áp trên R6 |
 | T1 đến T4 | **Có**, 4 lần, mỗi lần vài giây | V0 tại IN+ trước mỗi lượt |
 | G4 | **Không** | Chỉ đo thời gian |
-| D6, D7 | **Có** | Thông mạch MOSFET, R-tai, V-tai, V0 |
 
 Nếu không mượn được đồng hồ, vẫn đo được G4. T1 đến T4 thì phải có, ít nhất để chắc nguồn là 3,3 V trước khi nối U3.
 
@@ -29,11 +27,11 @@ Nếu không mượn được đồng hồ, vẫn đo được G4. T1 đến T4 
 |---|---|---|---|
 | 29/12 hoặc sáng 30/12 | Ở nhà | Chép code, build sẵn 4 bản | 30 đến 45 phút |
 | 30/12 | **A** | Kiểm tra mạch, rồi T1, T2, T3, T4 | khoảng 3 giờ 15 |
-| 31/12 | **B** | G4, rồi D6 và D7 | khoảng 2 giờ |
+| 31/12 | **B** | G4 | khoảng 1 giờ 15 |
 | 01–02/01 | | Điền báo cáo, dự phòng đo lại | |
 | 03/01 | | Hạn cuối | |
 
-**Thiếu giờ thì giữ theo thứ tự:** T1, T2 → T4 → T3 → D6, D7 → G4.
+**Thiếu giờ thì giữ theo thứ tự:** T1, T2 → T4 → T3 → G4.
 
 T1 và T2 **phải đo cùng một buổi**, vì đây là cặp so sánh trực tiếp.
 
@@ -43,16 +41,16 @@ T1 và T2 **phải đo cùng một buổi**, vì đây là cặp so sánh trực
 
 ## 3. Chép code mới
 
-Chép `code_29-12.zip` vào `C:\iot1`. Mở **ESP-IDF PowerShell**:
+Chép `code_29-12_ban2.zip` vào `C:\iot1`. Mở **ESP-IDF PowerShell**:
 
 ```powershell
 Copy-Item C:\iot1\pc_tools\v1.0 C:\iot1\pc_tools_v1.0_sao_luu -Recurse
-Expand-Archive C:\iot1\code_29-12.zip C:\iot1 -Force
+Expand-Archive C:\iot1\code_29-12_ban2.zip C:\iot1 -Force
 cd C:\iot1\pc_tools\v1.0
 python tests\test_phan_tich.py
 ```
 
-Phải ra `Ran 12 tests` và `OK`. Bản này đã gồm phần sửa I5 và H2 của nhóm. `calib.json` và thư mục `data` không bị đụng tới.
+Phải ra `Ran 13 tests` và `OK`. Bản này đã gồm phần sửa I5, H2 và tùy chọn `--nen` cho tải xung. `calib.json` và thư mục `data` không bị đụng tới.
 
 **Firmware v1.1 là thư mục mới**, code v1.0 giữ nguyên.
 
@@ -267,7 +265,7 @@ Script đặt các lượt cạnh nhau và ghi `so_sanh_gom_tin.csv`. Điền v�
 
 ---
 
-# BUỔI B: G4, D6, D7
+# BUỔI B: G4
 
 ## 9. G4: thời gian kết nối lại (khoảng 1 giờ 15)
 
@@ -301,40 +299,6 @@ python phan_tich_nang_luong.py $g4
 `mang.t_rc_s` phải có 15 số. Thiếu thì ghi số lần thật. Thời gian này gồm cả 10 giây tắt Gateway, nên ghi rõ khi điền sổ.
 
 **Điền:** *Bai test* **E54**: số lần, trung bình, lớn nhất của từng chế độ. **Không dùng lượt G4 để tính năng lượng.**
-
-## 10. D6, D7: tải xung (khoảng 45 phút)
-
-Đây là phép kiểm chứng độc lập duy nhất cho năng lượng, nên cố làm nếu sửa được MOSFET.
-
-**Sửa trước, chưa cấp điện, dùng thang Ω:**
-
-- [ ] Hàn lại chân 2 (S) của AO3400A, hoặc thay miếng khác
-- [ ] Từ **chân chip** tới chấm hàn của cả ba chân: gần 0 Ω
-- [ ] Chân 2 thông với GND, chân 3 (D) thông với đầu dưới R6, chân 1 (G) nối về chân 4 của U1
-
-JP1 rút, không có dây tạm ở R6. Nạp đúng Logger v1.0 cho U1. Đo ba số bằng đồng hồ:
-
-1. **R-tai:** tắt nguồn, nhấc một chân R6, đo. Lần trước 35,93 Ω.
-2. **V-tai và V0:** rút dây PULSE khỏi chân 4 của U1, cắm tạm vào 3V3 của U1, bật nguồn. Áp hai đầu R6 là V-tai, áp IN+ so với GND là V0. **V-tai phải khoảng 3,1 V.** Gần 0 nghĩa là MOSFET vẫn không dẫn: dừng, không chạy tiếp.
-3. Tắt nguồn, cắm dây PULSE lại chân 4.
-
-Thay ba số 3.16, 3.10, 35.93:
-
-```powershell
-cd $IOT\pc_tools\v1.0
-python thu_log.py --logger $U1 --chi-logger --phut 2 --tai-xung 10 --v0 3.16 --v-tai 3.10 --r-tai 35.93 --calib calib.json --ghi-chu "D6"
-python phan_tich_nang_luong.py (moi) --tai-xung
-python thu_log.py --logger $U1 --chi-logger --phut 2 --tai-xung 1 --v0 3.16 --v-tai 3.10 --r-tai 35.93 --calib calib.json --ghi-chu "D7"
-python phan_tich_nang_luong.py (moi) --tai-xung
-```
-
-Phải có `"dat_5pct": true`. Mức 1 % có sẵn khoảng −1 % do mạch tạo xung làm tròn.
-
-**Điền:** `sai_lech_pct` mức 10 % vào *Bai test* **E39**, mức 1 % vào **E40**.
-
-**Không sửa được MOSFET** thì ghi "Chưa đo được" cùng lý do. Trong báo cáo nói rõ là độ đúng của dòng dựa vào hiệu chuẩn, chưa có kiểm chứng độc lập.
-
----
 
 # Gửi lại sau mỗi buổi
 

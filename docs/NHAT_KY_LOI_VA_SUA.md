@@ -36,9 +36,11 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 | 26 | 29/12 | C0 | U3 tự khởi động lại mỗi 0,44 s | Đã hết, nguyên nhân chưa xác nhận |
 | 27 | 22/12, 29/12 | I5 | Script không thấy mẫu mất | Đã xác nhận 29/12 |
 | 28 | 26–29/12 | H2 | Đồng bộ kém ở C2 | Đã xác nhận 29/12 |
-| 29 | 29/12 | D6, D7 | MOSFET không dẫn | Chưa sửa |
+| 29 | 29/12 | D6, D7 | MOSFET không dẫn | Đã xác nhận, đo lại đạt |
 | 30 | 29/12 | C0, C1, C2 | Mất 8, 10, 33 mẫu trên USB | Còn tồn tại, không đáng kể |
 | 31 | 29/12 | C0 | Năng lượng có thể cao hơn thật khoảng 3 % | Còn tồn tại, ghi là giới hạn |
+| 32 | 29/12 | D7 | Lệch 6,33 %, quá mức 5 % vì chưa trừ nền | Đã xác nhận |
+| 33 | 29/12 | D7 lặp lại | Khoảng trống 22 ms, `drop` = 1 | Chưa rõ nguyên nhân, chỉ dùng đối chiếu |
 
 ## 2. Chi tiết từng lỗi
 
@@ -220,7 +222,8 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 ### 29. D6, D7: MOSFET không dẫn (29/12)
 - **Kết quả sai:** `20261229_125907`, `130236`, `132559`: dòng gần 0, lệch 99,5 % và 95,3 %.
 - **Nguyên nhân:** chân 1 và 3 bị hở, chân 2 và 3 đấu ngược; sửa xong vẫn không dẫn vì mối hàn chân 2 (S) bị hở.
-- **Tình trạng:** chưa sửa. Chưa có phép kiểm chứng năng lượng độc lập.
+- **Sửa:** hàn lại chân 2, từ chấm hàn tới chân chip còn 0 Ω. R6 có xung khoảng 87 mA.
+- **Đo lại:** D6 lệch 3,12 % (`20261229_141443`), D7 lệch 2,12 % (`20261229_141821`), cả hai đạt. Hai số này đã trừ nền, xem mục 32.
 
 ### 30. Ba lượt chính mất vài mẫu trên USB (29/12)
 - C0 mất 8, C1 mất 10, C2 mất 33 mẫu; C1 và C2 có dòng bị ghi lặp. Logger báo `drop = 0`.
@@ -230,14 +233,30 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 - **Nguyên nhân:** V0 đo lúc U3 tắt (3,276 V), khi U3 chạy IN+ chỉ còn 3,18 V.
 - **Xử lý:** chưa sửa số chính thức, ghi là giới hạn. Tính thử với hao áp trên dây: 560 đến 562 J thay vì 578,5 J.
 
+### 32. D7: lệch 6,33 % vì chưa trừ nền (29/12)
+- **Kết quả sai:** D7 (`20261229_141821`) lệch 6,33 %, quá mức 5 %. D6 lệch 3,54 %.
+- **Nguyên nhân:** khi tải tắt, số đọc sau hiệu chuẩn vẫn là 0,0357 mA, vì đường hiệu chuẩn không đi đúng qua điểm 0. Phần dư bằng khoảng 4 % dòng trung bình 0,9 mA của D7.
+- **Code cũ (`phan_tich_nang_luong.py`):**
+  ```python
+  p = (meta.get("v0_v", 3.3) - i_tot * meta.get("r_shunt_ohm", 0.1)) * i_tot
+  ```
+- **Sửa:** đo nền riêng 1 phút lúc tải tắt (`20261229_142213`), thêm tùy chọn `--nen` để trừ trước khi tính. D7 còn 2,12 %, D6 còn 3,12 %.
+- **Ba lượt C0, C1, C2 không bị ảnh hưởng**, vì đã trừ dòng nền đo bằng cùng hệ.
+- **Còn lại:** cả hai bài lệch về phía cao. Mức 1 % thật là 0,989 %, tính theo số này D7 lệch 3,28 %. Khoảng 1,7 đến 1,9 % do E đo lấy 3,16 V tại IN+, E tính lấy 3,10 V trên R6. Khoảng 1,5 % còn lại chưa tách được nguyên nhân.
+
+### 33. D7 lặp lại có khoảng trống 22 ms (29/12)
+- **Kết quả:** `20261229_142327` có `drop` = 1, mất khoảng 21 mẫu. Sai lệch năng lượng vẫn là 2,26 %.
+- **Nguyên nhân:** chưa rõ. Khoảng trống dài hơn một chút so với thời gian chờ 20 ms của Logger, nên có thể là một lần tự phục hồi, đây chỉ là phỏng đoán.
+- **Xử lý:** chỉ dùng để đối chiếu.
+
 ## 3. Giới hạn cần nói rõ trong báo cáo
 
 - Hai lượt 30 phút ngày 26/12 (`20261226_021235_C0`, `20261226_030601_C2`) đo **hở tải**. Chỉ dùng cho bài về lấy mẫu, mạng và đồng bộ, **không dùng cho năng lượng**.
 - Ba lượt chính ngày 29/12 là ba lượt đầu tiên có dòng thật của U3. Mỗi cấu hình mới có một lượt.
-- Độ đúng của dòng dựa vào hiệu chuẩn D1 đến D5. Mức 87 mA cũng được dùng để tính k, nên không phải kiểm chứng độc lập.
+- Độ đúng của dòng dựa vào hiệu chuẩn D1 đến D5. Mức 87 mA cũng được dùng để tính k, nên không phải kiểm chứng độc lập. D6, D7 kiểm chứng phần lấy mẫu và cộng dồn năng lượng, nhưng V và R vẫn đo bằng cùng đồng hồ.
 - Firmware gom tin (DUT v1.1) và Gateway v1.1 đã biên dịch được, chưa chạy trên kit.
 - Mã nguồn sửa ngày 29/12 nằm ở nhánh `feature/tuan17-toi-uu`.
-- Báo cáo ghi các lỗi này ở Tuần 16 (Bảng 16.10) và Tuần 17 (Bảng 17.8, mục V).
+- Báo cáo ghi các lỗi này ở Tuần 16 (Bảng 16.10) và Tuần 17 (Bảng 17.9, mục V và VI).
 
 ## 4. Mẫu ghi lỗi mới
 

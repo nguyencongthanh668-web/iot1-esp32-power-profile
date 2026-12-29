@@ -7,7 +7,7 @@
 | `26-12` | C2 (cấu hình 0x4325), B6, F1, G3, C6/C7, hai lượt 30 phút C0 và C2 |
 | `27-12_kiem_thu_PC` | Ảnh chạy lại các ca I1 đến I7 và ca 60 giây trên PC, dữ liệu giả lập |
 | `28-12` | Phím 1 đến 9, b, 0 của `test_khong_dung`; hiệu chuẩn và các lượt thử trong `hieu_chuan_va_thu` |
-| `29-12` | Dòng nền H1, ba lượt chính 30 phút C0, C1, C2, các lượt D6/D7 không đạt; `kiem_thu_PC` là ảnh kiểm thử script đã sửa |
+| `29-12` | Dòng nền H1, ba lượt chính 30 phút C0, C1, C2, tải xung D6, D7; `kiem_thu_PC` là ảnh kiểm thử script đã sửa |
 
 Bốn số đầu trong tên file là ngày đo, ví dụ `2512` là ngày 25/12.
 
@@ -28,3 +28,15 @@ Bốn số đầu trong tên file là ngày đo, ví dụ `2512` là ngày 25/12
 - Log thô của ba lượt này nén trong `logger.zip`. Giải nén ra `logger.csv` ngay trong thư mục đó trước khi chạy script.
 - `summary.json` là kết quả của script đã sửa, `summary_truoc_29-12.json` là kết quả của script cũ.
 - Các lượt hỏng vẫn giữ lại, lý do nằm trong `docs/NHAT_KY_LOI_VA_SUA.md`.
+
+## Tải xung ngày 29/12
+
+| Bài | Thư mục | Lệch chưa trừ nền | Lệch đã trừ nền | Yêu cầu |
+|---|---|---|---|---|
+| D6, xung 10 % | `20261229_141443` | 3,54 % | 3,12 % | không quá 5 % |
+| D7, xung 1 % | `20261229_141821` | 6,33 % | 2,12 % | không quá 5 % |
+| D7 lặp lại, chỉ đối chiếu | `20261229_142327` | 6,47 % | 2,26 % | |
+
+- Nền đo riêng lúc tải tắt: `20261229_142213`, 0,0357 mA.
+- Tính lại: `python phan_tich_nang_luong.py <luot> --tai-xung --nen <luot_nen>`.
+- Các lượt `125907`, `130236`, `131039`, `132559`, `133057` không có dòng tải vì MOSFET không dẫn.
