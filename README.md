@@ -5,6 +5,16 @@ Hồ sơ công suất node Wi-Fi IoT dùng ESP32 (đề tài IoT-1, học phần
 Hệ đo so sánh ba cấu hình quản lý điện năng của một node ESP32 gửi UDP 64 byte mỗi 5 s:
 C0 (WIFI_PS_NONE), C1 (WIFI_PS_MIN_MODEM), C2 (MIN_MODEM + automatic light-sleep).
 
+## Kết quả chính
+
+| | C0 | C1 | C2 |
+|---|---|---|---|
+| Dòng trung bình, ba lượt 30 phút (mA) | 99,03 | 28,71 | 9,61 |
+| Năng lượng mỗi bản tin (mJ) | 1623 | 471 | 158 |
+| So với C0 | mốc | giảm 71,0 % | giảm 90,3 % |
+
+52 trên 55 bài kiểm thử đạt, 3 bài không bắt buộc chưa chạy. Số đo và ảnh theo ngày: `docs/ket_qua/`. Các lần đo sai và cách sửa: `docs/NHAT_KY_LOI_VA_SUA.md`.
+
 ## Phần cứng
 
 | Ký hiệu | Vai trò |
@@ -45,15 +55,14 @@ Với DUT: tắt nguồn đo → cắm USB → nạp → rút USB → bật ngu�
 ```
 cd pc_tools
 python -m unittest discover -v
-python phan_tich_nang_luong.py --run data/<run_id>
+python phan_tich_nang_luong.py data/<run_id>
 ```
 
 ## Quy ước làm việc
 
-- `main` chỉ nhận mã đã build và chạy được; làm trên nhánh `feature/<phan-viec>`, mở pull request, một thành viên khác duyệt.
+- Mỗi giai đoạn làm trên một nhánh `feature/<tuan-phan-viec>`. `main` chỉ nhận mã đã build và chạy được trên kit.
 - Commit: `<loai>(<phan>): <mo ta>`, loại là `feat`, `fix`, `docs`, `test`, `data`, `refactor`.
   Ví dụ: `feat(logger): doc INA226 bang ngat ALERT`.
-- Mỗi mốc G1–G9 gắn tag `g1`…`g9`.
 - Không commit file build (`build/`), file `sdkconfig` sinh ra hoặc dữ liệu thô lớn hơn 50 MB (dùng Git LFS hoặc lưu thư mục chung, ghi đường dẫn trong `meta.json`).
 
 ## Phân công
@@ -70,7 +79,7 @@ python phan_tich_nang_luong.py --run data/<run_id>
 
 - [x] Thiết kế phần cứng phương án kit (30/11, cập nhật 03/12)
 - [x] Firmware DUT, logger, Gateway v1.0
-- [x] Firmware gom tin v1.1 (DUT, Gateway), chạy trên kit tối 29/12
+- [x] Firmware gom tin v1.1 (DUT, Gateway), chạy trên kit ngày 29/12
 - [x] Firmware DUT v1.2 tự nối lại, chạy trên kit ngày 02/01
 - [x] Lắp mạch, hiệu chuẩn, tải xung (G1, G2)
 - [x] Đo C0, C1, C2, mỗi cấu hình ba lượt 30 phút (29/12 đến 02/01)
