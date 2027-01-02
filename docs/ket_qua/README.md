@@ -8,6 +8,7 @@
 | `27-12_kiem_thu_PC` | Ảnh chạy lại các ca I1 đến I7 và ca 60 giây trên PC, dữ liệu giả lập |
 | `28-12` | Phím 1 đến 9, b, 0 của `test_khong_dung`; hiệu chuẩn và các lượt thử trong `hieu_chuan_va_thu` |
 | `29-12` | Dòng nền H1, ba lượt chính 30 phút C0, C1, C2, tải xung D6, D7; `kiem_thu_PC` là ảnh kiểm thử script đã sửa |
+| `31-12_02-01` | Đo lại I_EN, năm lượt H4, G4 với DUT v1.2, các lượt hỏng, ảnh mạch |
 
 Bốn số đầu trong tên file là ngày đo, ví dụ `2512` là ngày 25/12.
 
@@ -24,7 +25,7 @@ Bốn số đầu trong tên file là ngày đo, ví dụ `2512` là ngày 25/12
 | C1 | `20261229_121254_C1` | 28,65 | 168,4 | 469 | 359/359 |
 | C2 | `20261229_112727_C2` | 9,79 | 57,46 | 160 | 359/359 |
 
-- Mỗi cấu hình mới có một lượt.
+- Các lượt lặp lại nằm ở `31-12_02-01`, xem bảng cuối file.
 - Log thô của ba lượt này nén trong `logger.zip`. Giải nén ra `logger.csv` ngay trong thư mục đó trước khi chạy script.
 - `summary.json` là kết quả của script đã sửa, `summary_truoc_29-12.json` là kết quả của script cũ.
 - Các lượt hỏng vẫn giữ lại, lý do nằm trong `docs/NHAT_KY_LOI_VA_SUA.md`.
@@ -61,4 +62,20 @@ Mỗi lượt 30 phút, nhận 359/359. Mỗi cách mới đo một lượt.
 | C0 lượt 1 | `20261229_214817_C0` | 10/15 | 11,9 s |
 | C0 lượt 2 | `20261229_221116_C0` | 6/14 | 12,1 s |
 
-G4 ở C0 **không đạt**. Lý do và cách sửa ở mục 38 của `docs/NHAT_KY_LOI_VA_SUA.md`. `anh_toi` là ảnh màn hình và đồ thị, `nhac_g4.py` là công cụ nhắc giờ bấm nút.
+G4 ở C0 với v1.0 **không đạt**. Đo lại với v1.2 ngày 02/01 thì đạt, xem bảng cuối file. Lý do và cách sửa ở mục 38 của `docs/NHAT_KY_LOI_VA_SUA.md`. `anh_toi` là ảnh màn hình và đồ thị, `nhac_g4.py` là công cụ nhắc giờ bấm nút.
+
+## Đo lại từ 31/12/2026 đến 02/01/2027
+
+| Cấu hình | Thư mục | Dòng (mA) | mJ mỗi bản tin | Nhận |
+|---|---|---|---|---|
+| C0 | `20270101_212544_C0` | 99,42 | 1630 | 359/359 |
+| C0 | `20270102_183632_C0` | 99,24 | 1628 | 359/359 |
+| C1 | `20270101_224343_C1` | 28,75 | 472 | 359/359 |
+| C1 | `20270102_192138_C1` | 28,74 | 473 | 359/359 |
+| C2 | `20270101_233728_C2` | 8,79 | 144 | 359/359 |
+
+- Cộng với các lượt ngày 29/12 (T1 tính là lượt C2 thứ hai) thì mỗi cấu hình có ba lượt. Trung bình: C0 99,03, C1 28,71, C2 9,61 mA. Chênh lớn nhất: 1,0 %, 0,35 %, 15 %.
+- G4 ở C0 với DUT v1.2: `20270102_163249_C0` 15/15, `20270102_164810_C0` 15/15. U3 cấp điện qua USB nên không dùng để tính năng lượng.
+- I_EN: `20261231_123949` (995 Ω) và `20261231_124503` (329,2 Ω).
+- Các thư mục còn lại là nền, lượt thử hoặc lượt hỏng. Lý do ở mục 40 đến 48 của `docs/NHAT_KY_LOI_VA_SUA.md`.
+- `logger.csv` nén trong `logger.zip`, giải nén ngay trong thư mục đó trước khi chạy script.

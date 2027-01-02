@@ -1,6 +1,6 @@
 # Nhật ký các lần đo sai và cách sửa, đề tài IoT-1
 
-Dùng khi viết báo cáo. **Mọi lần đo sai, đo hỏng, đoán sai và lần sửa đều phải có trong báo cáo**, không chỉ kết quả cuối. Cập nhật lần cuối: 29/12/2026, theo sổ kết quả và log trong `ketqua 29-12`.
+Dùng khi viết báo cáo. **Mọi lần đo sai, đo hỏng, đoán sai và lần sửa đều phải có trong báo cáo**, không chỉ kết quả cuối. Cập nhật lần cuối: 02/01/2027, theo sổ kết quả và log trong `ketqua 29-12`, `ketqua 02-01`.
 
 Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa, chờ đo** = đã sửa nhưng chưa thử trên mạch thật. **Chưa sửa** = vẫn còn.
 
@@ -33,7 +33,7 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 | 23 | 28/12 | Phím b | Dự đoán sai về "chỉ timer" | Ghi theo số đo |
 | 24 | 28/12 | Phím 0 | Lần đầu đếm được 0 | Lần 2 đếm 10 |
 | 25 | 29/12 | H1 | Ba lượt nền hỏng | Đã xác nhận |
-| 26 | 29/12 | C0 | U3 tự khởi động lại mỗi 0,44 s | Đã hết, nguyên nhân chưa xác nhận |
+| 26 | 29/12 | C0 | U3 tự khởi động lại mỗi 0,44 s | Xuất hiện lại từ 31/12, xem mục 40 |
 | 27 | 22/12, 29/12 | I5 | Script không thấy mẫu mất | Đã xác nhận 29/12 |
 | 28 | 26–29/12 | H2 | Đồng bộ kém ở C2 | Đã xác nhận 29/12 |
 | 29 | 29/12 | D6, D7 | MOSFET không dẫn | Đã xác nhận, đo lại đạt |
@@ -45,8 +45,17 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 | 35 | 29/12 | H2 ở T3, T4 | Sai số đồng bộ 1776 và 1717 µs khi DTIM 10 | Còn tồn tại, ghi là giới hạn |
 | 36 | 29/12 | T4 | Khoảng trống 22 ms, mất 19 mẫu | Chưa rõ nguyên nhân, giống mục 33 |
 | 37 | 29/12 | T3, G4 | Ba lượt dừng sớm | Đã đo lại |
-| 38 | 29/12 | G4 | Ở C0, U3 không biết đã mất mạng | Đã sửa, chờ đo |
+| 38 | 29/12 | G4 | Ở C0, U3 không biết đã mất mạng | Đạt với v1.2 (02/01), đoạn code mới chưa thử riêng |
 | 39 | 29/12 | T1 đến T4 | Dự kiến thấp hơn số đo 5 đến 10 mJ | Ghi theo số đo |
+| 40 | 31/12–02/01 | C0, C2, G4 | U3 khởi động lại mỗi 0,44 s vì tiếp xúc kém trên đường 3,3 V | Đã sửa, hai lượt sau đạt |
+| 41 | 01/01 | C0 | U3 đứng yên ở khoảng 50 mA | Đã hết, nguyên nhân chưa xác nhận |
+| 42 | 01/01 | Nền C0 | Nền ra 90 mA | Đã đo lại, nguyên nhân chưa xác định |
+| 43 | 01/01 | Nền C1 | 3,3 V chập GND do cắm nhầm dây | Đã xác nhận |
+| 44 | 31/12, 01/01 | Nền | U1 tự khởi động lại giữa lúc ghi | Còn tồn tại |
+| 45 | 31/12 | R6, nền | Các lượt thử sai dây hoặc không có điện | Đã đo lại |
+| 46 | 02/01 | G4 | U3 không chạy với sạc dự phòng | Đã tránh |
+| 47 | 01–02/01 | H4 | RSSI chênh tới 37 dB giữa các lượt | Còn tồn tại |
+| 48 | 29/12, 01/01 | C2 | Ba lượt chênh 15 % | Còn tồn tại, chưa rõ nguyên nhân |
 
 ## 2. Chi tiết từng lỗi
 
@@ -285,15 +294,65 @@ Trạng thái: **Đã xác nhận** = đo lại thấy hết lỗi. **Đã sửa
 - **Dự kiến:** 140, 40, 60 mJ. **Đo được:** 150,0, 46,7, 65,4 mJ.
 - **Một phần lý do:** DTIM 10 đo được 2,1 lần thức mỗi giây thay vì 1. Chưa tìm được vì sao có lần thức thêm.
 
+### 40. U3 tự khởi động lại mỗi 0,44 s (29/12, 31/12 đến 02/01)
+- **Kết quả sai:** `20261231_135001_C0`, `20261231_135035_C0` (tốt 14,5 phút rồi lỗi), `20270101_210713_C0`, `20270101_233502_C2`, `20270102_155557_C0`, `20270102_172628_C0`. Cùng kiểu với hai lượt C0 đầu ngày 29/12 (lỗi lúc đó chỉ né bằng cách đổi thứ tự bật nguồn).
+- **Đo được:** 01/01 dây JP1 sụt 0,14 đến 0,17 V, chân 3V3 của U3 còn 2,8 V. 02/01 IN− 3,218 V nhưng tại U3 chỉ 3,076 V.
+- **Nguyên nhân:** tiếp xúc kém trên đường 3,3 V (JP1, dây HW-131 tới IN+, chân 3V3 của U3). Việc mạch bảo vệ sụt áp của chip ra lệnh khởi động lại là suy luận, chưa đọc mã nguyên nhân khởi động lại.
+- **Sửa:** thay JP1, mắc hai dây JP1 và hai dây GND song song, thay dây từ HW-131, ấn chặt U3. Áp tại U3 lên 3,176 V.
+- **Đo lại:** `20270102_183632_C0`, `20270102_192138_C1` chạy đủ 30 phút, 359/359.
+
+### 41. U3 đứng yên ở khoảng 50 mA (01/01)
+- **Kết quả sai:** `20270101_211956_C0`, U3 không vào Wi-Fi.
+- **Nguyên nhân:** nguồn vào U3 bật tắt hai lần trong 15 s đầu, nghi khởi động dở dang, chưa xác nhận.
+- **Sửa:** tắt HW-131, chạy lại lệnh ghi, bật nguồn một lần. Đo lại `20270101_212544_C0` đạt.
+
+### 42. Nền C0 ra 90 mA (01/01)
+- **Kết quả sai:** `20270101_204625`, `20270101_205258`.
+- **Nguyên nhân:** chưa xác định. Nghi dây tạm của R6 còn nối GND hoặc 1 kΩ chưa nối đúng EN.
+- **Đo lại:** `20270101_205612`, 6,34 mA.
+
+### 43. Đường 3,3 V chập GND (01/01)
+- **Kết quả sai:** `20270101_221010`, `20270101_221228`; IN+ chỉ 46 đến 66 mV.
+- **Nguyên nhân:** dây GND cắm nhầm vào chân 3.3V của HW-131 (người đo xác nhận).
+- **Sửa:** cắm lại đúng chân, đo thông mạch trước khi bật. Đo lại `20270101_224001`, 6,37 mA.
+
+### 44. U1 tự khởi động lại giữa lúc ghi nền (31/12, 01/01)
+- **Kết quả sai:** `20261231_133102` (12 s), `20270101_232050` (5 s).
+- **Nguyên nhân:** chưa xác định. Chạy lại lượt nền. **Còn tồn tại.**
+
+### 45. Kiểm tra R6 và nền ngày 31/12
+- `20261231_120816`: không có dòng qua R6. `20261231_122858`: 184 mA, S0 và S1 có cạnh, nghi U3 vẫn nối vào mạch. `20261231_131614`: 6,8 mA, nghi còn cắm 330 Ω. `20261231_131915`, `20261231_133330_C0`: mạch hoặc U3 không có điện.
+- **Đo lại:** `20261231_123415`, R6 87,27 mA so với 87,14 mA, lệch 0,14 %.
+
+### 46. U3 không chạy khi cắm sạc dự phòng ở bài G4 (02/01)
+- **Kết quả sai:** `20270102_161757_C0`, `20270102_162323_C0` là hai lượt chạy thử.
+- **Sửa:** cấp điện cho U3 qua USB của máy tính. Vì vậy hai lượt G4 không dùng để tính năng lượng.
+
+### 47. RSSI năm lượt H4 từ −4,9 đến −41,5 dBm (01/01, 02/01)
+- **Nguyên nhân:** hai kit và anten bị xê dịch khi sửa dây. Yêu cầu là chênh không quá 3 dB. **Còn tồn tại.**
+- C0 và C1 vẫn lặp lại trong 1,0 % và 0,35 %.
+
+### 48. Ba lượt C2 chênh 15 % (29/12, 01/01)
+- **Đo được:** 9,79; 10,26; 8,79 mA. Ba lượt đều thức khoảng 17 600 lần, nhưng tổng thời gian thức nghe beacon là 173, 183, 158 s.
+- **Nguyên nhân:** chưa biết vì sao có lần thức lâu hơn.
+- **Sửa nhận xét cũ:** T2 (150,0 mJ) nằm trong khoảng của ba lượt C2 (144 đến 168 mJ), nên không kết luận được gom tin một mình giảm tổng năng lượng.
+
+### Cập nhật mục 38 (G4)
+- 02/01, DUT v1.2, C0: 15/15 và 15/15 lần nối lại (`20270102_163249_C0`, `20270102_164810_C0`). Đoạn dài nhất không có ACK là 20 s và 15 s. G4 chuyển sang **Đạt với v1.2**.
+- Trong cả 30 lần, Wi-Fi tự báo mất mạng trước khi đủ 3 gói mất ACK, nên đoạn code mới chưa phải chạy lần nào.
+
+### Đo lại I_EN (31/12)
+- Qua 995 Ω: 1,224 V, I_EN = 1,230 mA, nền 5,054 mA. Qua 329,2 Ω: 0,616 V, 1,871 mA, nền 4,922 mA. Lệch 0,132 mA.
+
 ## 3. Giới hạn cần nói rõ trong báo cáo
 
 - Hai lượt 30 phút ngày 26/12 (`20261226_021235_C0`, `20261226_030601_C2`) đo **hở tải**. Chỉ dùng cho bài về lấy mẫu, mạng và đồng bộ, **không dùng cho năng lượng**.
-- Ba lượt chính ngày 29/12 là ba lượt đầu tiên có dòng thật của U3. C0 và C1 mới có một lượt. C2 có hai lượt, lệch 5,2 %.
+- Mỗi chế độ C0, C1, C2 có ba lượt (29/12, 01/01, 02/01). Lượt thứ ba của C2 là T1, chạy firmware v1.1.
 - Độ đúng của dòng dựa vào hiệu chuẩn D1 đến D5. Mức 87 mA cũng được dùng để tính k, nên không phải kiểm chứng độc lập. D6, D7 kiểm chứng phần lấy mẫu và cộng dồn năng lượng, nhưng V và R vẫn đo bằng cùng đồng hồ.
-- T2, T3, T4 mỗi cách mới đo một lượt. Mức giảm 10,9 % của T2 chỉ gấp khoảng hai lần độ lệch giữa hai lượt C2.
-- Firmware DUT v1.2 (tự nối lại) đã biên dịch được, chưa chạy trên kit.
+- T2, T3, T4 mỗi cách mới đo một lượt. T2 nằm trong khoảng của ba lượt C2.
+- Firmware DUT v1.2 đã đo G4 ở C0, 30/30 lần nối lại, nhưng đoạn tự ngắt chưa được thử riêng.
 - Mã nguồn sửa ngày 29/12 nằm ở nhánh `feature/tuan17-toi-uu`.
-- Báo cáo ghi các lỗi này ở Tuần 16 (Bảng 16.10) và Tuần 17 (Bảng 17.9, các mục V đến IX).
+- Báo cáo ghi các lỗi này ở Tuần 16 (Bảng 16.10) và Tuần 17 (Bảng 17.9, 17.18, các mục V đến XII).
 
 ## 4. Mẫu ghi lỗi mới
 
