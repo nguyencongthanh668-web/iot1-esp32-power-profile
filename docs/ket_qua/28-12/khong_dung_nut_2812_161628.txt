@@ -1,0 +1,9 @@
+# khong_dung_nut, U1, test_phan_cung, 28/12/2026 16:16. 
+
+#BAT_DAU 0
+#0 nhan nut BOOT dung 10 lan trong 15 s, nhan dut khoat
+cach,so_lan_dem,dung_phai_la
+KHONG_DUNG_chong_rung (dem moi canh xuong),0,10
+CO_DUNG_chong_rung (30 ms),0,10
+#XONG 0
+

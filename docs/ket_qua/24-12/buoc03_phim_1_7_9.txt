@@ -1,0 +1,36 @@
+# Firmware test_phan_cung, U1, 24/12/2026, ESP-IDF v5.3.6
+# Phim 7 la lan 2 (lan 1 o phim_2_6_5_8_0_7.txt)
+#BAT_DAU 1
+#T1 ID hang 0x5449 (0x5449), ID chip 0x2260 (0x2260): DAT
+#T1 Cau hinh sau reset 0x4127 (0x4127): DAT
+#T1 Ghi 0x4125 doc lai 0x4125: DAT
+#T1 CVRF lan doc 1 = 1 (1), doc ngay lan 2 = 0 (0): DAT
+#XONG 1
+
+#BAT_DAU 7
+#T7 nhan nut BOOT dung 20 lan trong 20 s, moi giay mot lan
+#T7 40 canh, cum rung dai nhat 0 us
+chong_rung_ms,so_lan_dem,sai_so_voi_20
+0,20,+0
+1,20,+0
+2,20,+0
+5,20,+0
+10,20,+0
+15,20,+0
+20,20,+0
+30,20,+0
+50,20,+0
+#XONG 7
+
+#BAT_DAU 9
+#T9 1000 xung moi muc, ngat chay tren core 1, phat tren core 0
+rong_xung_us,canh_len,canh_xuong,ket_qua
+100,1000,1000,DAT
+50,1000,1000,DAT
+20,1000,1000,DAT
+10,1000,1000,DAT
+5,999,1000,KHONG DAT
+3,998,1000,KHONG DAT
+2,989,1000,KHONG DAT
+1,0,1000,KHONG DAT
+#XONG 9

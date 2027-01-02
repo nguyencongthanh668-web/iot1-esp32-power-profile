@@ -1,0 +1,24 @@
+# phim2_truoc, U1, test_phan_cung, 25/12/2026 23:21. 
+
+#BAT_DAU 2
+#T2 dang thu 10000 mau (~11 s)
+cau_hinh,n,T_trungvi_us,f_thuc_Hz,jitter_us,dt_min_us,dt_max_us,mau_mat,khoang_ngan,doc_I2C_us,I_tb_mA,nhieu_sigma_mA,dinh_dinh_uA,dinh_dinh_LSB,loi_I2C
+0x4125,10000,1122.0,893.5,41.5,429,1139,0,26,479,-0.004,0.0172,150.0,6,0
+#XONG 2
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 2
+#T2 dang thu 10000 mau (~11 s)
+cau_hinh,n,T_trungvi_us,f_thuc_Hz,jitter_us,dt_min_us,dt_max_us,mau_mat,khoang_ngan,doc_I2C_us,I_tb_mA,nhieu_sigma_mA,dinh_dinh_uA,dinh_dinh_LSB,loi_I2C
+0x4125,10000,1122.0,893.0,36.4,429,1137,0,20,479,-0.004,0.0173,125.0,5,0
+#XONG 2
+
+#MENU 1 thanh ghi | 2 tan so | 3 quet CT | 4 AVG | 5 doc tre | 6 I2C | 7 nut | 8 timer | 9 xung | 0 GPIO
+
+#BAT_DAU 2
+#T2 dang thu 10000 mau (~11 s)
+cau_hinh,n,T_trungvi_us,f_thuc_Hz,jitter_us,dt_min_us,dt_max_us,mau_mat,khoang_ngan,doc_I2C_us,I_tb_mA,nhieu_sigma_mA,dinh_dinh_uA,dinh_dinh_LSB,loi_I2C
+0x4125,10000,1122.0,892.8,34.5,429,1137,0,18,479,-0.004,0.0172,100.0,4,0
+#XONG 2
+

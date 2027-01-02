@@ -1,0 +1,17 @@
+Time since bootup: 191707695 us
+Lock stats:
+Name            Type            Arg    Active    Total_count    Time(us)        Time(%)
+wifi            APB_FREQ_MAX    0      0         1773           43352687        23 %
+rtos1           CPU_FREQ_MAX    0      0         5401           2364205         2  %
+rtos0           CPU_FREQ_MAX    0      1         7954           5724510         3  %
+
+Mode stats:
+Mode      CPU_freq    Time(us)    Time(%)
+SLEEP     80 M        144140694   75%
+APB_MIN   80 M        0           0 %
+APB_MAX   80 M        39602245    20%
+CPU_MAX   80 M        7955313     4 %
+
+Sleep stats:
+light_sleep_counts:1797  light_sleep_reject_counts:0
+I (194654) dut_v1.0: ket thuc luot do, 110 su kien

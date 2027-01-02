@@ -1,0 +1,7 @@
+#GSTAT,run=0,rx_unique=0,rx_dup=0,rx_bad=0,rssi=-27
+# gui 5 goi thu
+G,422200313,970538084,7,-27,0
+G,422210672,970538084,7,-27,1
+G,424228785,970538084,10,-31,0
+#GSTAT,run=970538084,rx_unique=2,rx_dup=1,rx_bad=2,rssi=-31
+#KETQUA_G3 ack_5_goi=DAT rx_unique=2 rx_dup=1 rx_bad_tang=2 -> DAT

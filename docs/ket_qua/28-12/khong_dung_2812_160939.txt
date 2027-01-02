@@ -1,0 +1,96 @@
+# khong_dung, U1, test_phan_cung, 28/12/2026 16:09. 
+
+#BAT_DAU 1
+#1 chu ky mong muon 100 ms, moi chu ky xu ly 20 ms, 50 chu ky
+cach,chu_ky_tb_ms,troi_sau_5s_ms,suy_ra_troi_sau_30phut_s
+KHONG_DUNG_moc (vTaskDelay),120.00,1000.0,360.0
+����������������������������������������������������������������0.00,0.0,0.0
+CO_DUNG_timer (esp_timer),100.00,-0.0,-0.0
+#XONG 1
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 2
+#2 cho 2 s; task uu tien thap dem duoc bao nhieu vong trong luc cho
+cach,so_vong_task_khac_chay_duoc,CPU_ranh_pct
+KHONG_DUNG_Blocked (vong lap cho),0,0.0
+CO_DUNG_Blocked (vTaskDelay),20789581,100.0
+#XONG 2
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 3
+#3 lay mau 4 s o cau hinh 0x4125
+cach,mau_lay_duoc,mau_mat,mat_pct,khoang_tb_us,do_rung_us,khoang_max_us,loi
+KHONG_DUNG_ngat (hoi vong 1 ms),3565,0,0.0,1122,327,2000,0
+#3 hoi vong: 4001 lan hoi cho 3565 mau
+CO_DUNG_ngat (ALERT),3565,0,0.0,1122,1,1137,0
+#XONG 3
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 4
+#4 phat 200 xung, cach nhau 0,5 ms, theo tung cum 10 xung
+cach,xung_dem_duoc,bo_sot
+KHONG_DUNG_ISR_ngan (xu ly 1,2 ms trong ISR),100,100
+CO_DUNG_ISR_ngan (chi dem),200,0
+#XONG 4
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 5
+#5 duong ghi bi nghen 50 ms moi 0,5 s (gia lap), lay mau 4 s
+cach,mau_lay_duoc,mau_mat,mat_pct,khoang_tb_us,do_rung_us,khoang_max_us,loi
+KHONG_DUNG_hang_doi (task lay mau tu ghi),3258,307,8.6,1228,2279,50504,0
+CO_DUNG_hang_doi (task ghi rieng),3565,0,0.0,1122,1,1137,0
+#5 hang doi dai nhat 44 mau, task ghi nhan du 3565 mau
+#XONG 5
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 6
+#6 co mot task khac (uu tien 5) chiem loi 1 trong 5 ms, nghi 5 ms
+cach,mau_lay_duoc,mau_mat,mat_pct,khoang_tb_us,do_rung_us,khoang_max_us,loi
+KHONG_DUNG_uu_tien_cao (uu tien 2),1980,1585,44.5,2021,1788,5625,0
+CO_DUNG_uu_tien_cao (uu tien 20),3565,0,0.0,1122,1,1137,0
+#XONG 6
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 7
+#7 lay mau lien tuc 4 s, moi mau doc hai thanh ghi
+cach,mau_lay_duoc,mau_mat,mat_pct,khoang_tb_us,do_rung_us,khoang_max_us,loi
+KHONG_DUNG_I2C_nhanh (100 kHz),1788,1779,49.9,2239,84,2259,0
+CO_DUNG_I2C_nhanh (400 kHz),3565,0,0.0,1122,1,1137,0
+#XONG 7
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 8
+#8 yeu cau xung rong 200 us, chu ky 20 ms, 50 xung
+cach,so_xung,rong_tb_us,rong_min_us,rong_max_us,CPU_trong_luc_phat
+KHONG_DUNG_LEDC (vTaskDelay 1 tick),50,997,867,1000,ranh
+KHONG_DUNG_LEDC (vong lap cho),50,205,205,216,ban
+CO_DUNG_LEDC (duty 81/8192),51,197,187,197,ranh
+#XONG 8
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU 9
+#9 hai loi, moi loi cong 200000 lan vao mot bien; dung phai la 400000
+cach,ket_qua,thieu
+KHONG_DUNG_khoa,279846,120154
+CO_DUNG_khoa (critical section),400000,0
+#XONG 9
+
+#MENU 1 hen gio | 2 cho ban | 3 hoi vong | 4 ISR | 5 hang doi | 6 uu tien | 7 I2C | 8 xung | 9 khoa | 0 nut | b bon cach lay mau | a tat ca 1-9
+
+#BAT_DAU b
+#b lay mau 4 s, cau hinh 0x4125, mau that ra moi 1122 us
+cach,so_lan_doc,mau_moi,doc_trung,mau_mat,mat_pct,tre_tu_ALERT_tb_us,tre_max_us,im_lang_cuoi_ms,lan_phuc_hoi
+CHI_DELAY (cho 1000 us roi doc),2685,2685,0,881,24.7,642,2242,0,0
+CHI_TIMER (esp_timer 1100 us),3636,3435,201,130,3.6,551,2083,1,0
+CHI_NGAT (co 1 lan loi I2C),1500,1500,0,2065,57.9,8,13,2318,0
+NGAT_VA_TIMER (co 1 lan loi I2C),3547,3547,0,18,0.5,8,13,0,1
+#XONG b
+
