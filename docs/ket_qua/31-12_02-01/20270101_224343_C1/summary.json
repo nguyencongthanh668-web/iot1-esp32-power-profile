@@ -1,0 +1,77 @@
+{
+  "run_id": "20270101_224343_C1",
+  "cau_hinh": "C1",
+  "chat_luong": {
+    "n": 1629432,
+    "thieu_mau": 20,
+    "mat_theo_dt": 20,
+    "mat_an": 0,
+    "khoang_mau_tb_us": 1122.2024774292377,
+    "khoang_mau_max_us": 3367,
+    "drop_logger": 0,
+    "ok": false
+  },
+  "dong_bo": {
+    "a": 0.9999908856595875,
+    "b": 16646506.612999637,
+    "n_cap": 359,
+    "cach": "noi_suy_tung_doan",
+    "phan_du_max_us": 22.5,
+    "phan_du_rms_us": 3.5583905979475627,
+    "tuyen_tinh_max_us": 25.65144357085228,
+    "tuyen_tinh_rms_us": 7.246958119376958,
+    "canh_nhieu_bo_dau": 129
+  },
+  "cua_so_s": 1799.9837346649506,
+  "I_tb_mA": 28.748001125098263,
+  "I_nen_kit_mA": 5.140187958512573,
+  "E_J": 169.48117386406892,
+  "P_tb_mW": 94.15705853342958,
+  "mJ_moi_ban_tin": 472.09240630659866,
+  "duty_giao_tiep_pct": 0.24577272087536167,
+  "duty_ket_noi_pct": 0.0,
+  "theo_pha": {
+    "cho": {
+      "E_J": 168.09528597363453,
+      "T_s": 1795.5598656649506
+    },
+    "giao_tiep": {
+      "E_J": 1.3858878904344074,
+      "T_s": 4.423869
+    },
+    "ket_noi": {
+      "E_J": 0.0,
+      "T_s": 0.0
+    },
+    "du_phong": {
+      "E_J": 0.0,
+      "T_s": 0.0
+    },
+    "tong": {
+      "E_J": 169.48117386406892,
+      "T_s": 1799.9837346649506
+    }
+  },
+  "lech_tong_pha_pct": 1.676983276809224e-14,
+  "mang": {
+    "N_TX_CREATED": 359,
+    "SO_GOI_UDP": 359,
+    "ban_tin_moi_goi": 1.0,
+    "SO_GOI_CO_ACK": 359,
+    "tre_tb_s": 0.012275793871866295,
+    "tre_max_s": 0.037832,
+    "ACK_RX": 359,
+    "RX_UNIQUE": 359,
+    "dong_G_mat_do_USB": 6,
+    "ti_le_nhan_pct": 100.0,
+    "ti_le_ack_pct": 100.0,
+    "t_rc_s": [],
+    "rssi_tb_dbm": -38.90934844192635
+  },
+  "kiem_tra_GW_RX": {
+    "canh_GW_RX": 359,
+    "RX_UNIQUE": 359,
+    "SO_GOI_CO_ACK": 359,
+    "khop": true
+  }
+}
